@@ -55,12 +55,12 @@ Nenhuma regra de negócio será implementada nesta etapa.
 
 ## 10. Estratégia de testes
 
-Conferir a existência dos documentos, seus status e a branch atual. Como o repositório foi inicializado agora e ainda não há commit, `git status` mostrará também os arquivos do projeto inicial como não rastreados. Comparar o código-fonte com o ZIP inicial para confirmar que ele não foi modificado. Não há testes de aplicação nesta etapa.
+Conferir a existência dos documentos, seus status e a branch atual. Comparar `main` com `docs/spec-foundation` para verificar que a etapa adicionou somente documentação. Não há testes de aplicação nesta etapa.
 
 ## 11. Decisões pendentes
 
 - Aprovação da documentação desta etapa.
-- Confirmar o acesso ao remoto `origin` no GitHub antes de qualquer push.
+- Aprovar a conclusão da SPEC-00 antes de alterar seu status para CONCLUÍDA.
 
 ## 12. Histórico de alterações
 
@@ -69,3 +69,4 @@ Conferir a existência dos documentos, seus status e a branch atual. Como o repo
 | 2026-11-29 | SPEC-00 criada para revisão, mantendo Spring Boot 4.2.0. |
 | 2026-11-29 | Regras de dependências entre SPECs, base de branches, aprovação de conclusão, reporte de testes e diff, e limite de arquivos no escopo adicionadas ao `AGENTS.md`; build com Gradle Wrapper executado com sucesso. |
 | 2026-11-29 | Após autorização, commit inicial do projeto criado e branch `main` estabelecida nesse commit; documentação mantida na branch `docs/spec-foundation`. |
+| 2026-11-29 | Acesso SSH ao GitHub confirmado e branches `main` e `docs/spec-foundation` publicadas; resumo de passagem de contexto adicionado em `docs/HANDOFF.md` para continuidade em outro dispositivo. |

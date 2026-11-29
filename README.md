@@ -2,6 +2,8 @@
 
 Projeto inicial em Java 21, Spring Boot 4.2.0 e Gradle.
 
+Para retomar o trabalho em outro dispositivo, leia [`docs/HANDOFF.md`](docs/HANDOFF.md) na branch `docs/spec-foundation`.
+
 ## Estrutura
 
 - `controller/`: endpoints HTTP (Controller do MVC).
