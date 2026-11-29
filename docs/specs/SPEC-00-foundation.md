@@ -70,3 +70,4 @@ Conferir a existência dos documentos, seus status e a branch atual. Comparar `m
 | 2026-11-29 | Regras de dependências entre SPECs, base de branches, aprovação de conclusão, reporte de testes e diff, e limite de arquivos no escopo adicionadas ao `AGENTS.md`; build com Gradle Wrapper executado com sucesso. |
 | 2026-11-29 | Após autorização, commit inicial do projeto criado e branch `main` estabelecida nesse commit; documentação mantida na branch `docs/spec-foundation`. |
 | 2026-11-29 | Acesso SSH ao GitHub confirmado e branches `main` e `docs/spec-foundation` publicadas; resumo de passagem de contexto adicionado em `docs/HANDOFF.md` para continuidade em outro dispositivo. |
+| 2026-11-29 | Regras de autoria dos commits pelo aluno, sem coautoria de IA, e de nomenclatura técnica e commits em inglês adicionadas ao `AGENTS.md`. |

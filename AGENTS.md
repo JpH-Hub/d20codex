@@ -20,6 +20,14 @@
 - Verifique o estado do Git antes de iniciar uma tarefa e preserve alterações existentes.
 - Não execute comandos destrutivos sem autorização.
 - Não faça commits, merges ou pushes sem autorização explícita.
+- Em commits autorizados, use o nome e o e-mail Git configurados pelo aluno como autor. Nunca use Codex, ChatGPT, OpenAI ou outro assistente como autor ou coautor; não adicione trailers `Co-authored-by` ou créditos equivalentes para IA.
+- Escreva as mensagens de commit em inglês.
+
+## Idioma e nomenclatura técnica
+
+- Use inglês em toda a nomenclatura da arquitetura e do código: pacotes, diretórios técnicos, classes, interfaces, métodos, variáveis, constantes, DTOs, entidades, campos, rotas da API, tabelas, colunas e migrações.
+- Escreva nomes de testes, descrições de testes e comentários de código em inglês.
+- Preserve contratos externos e nomes exigidos por bibliotecas ou ferramentas quando não puderem ser alterados.
 
 ## Qualidade de código
 
