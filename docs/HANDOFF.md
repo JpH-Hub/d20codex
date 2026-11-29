@@ -20,7 +20,7 @@ Este arquivo resume o contexto necessário para continuar o projeto em outra ins
 - Regras planejadas: nível e seis atributos entre 1 e 20; quantidades positivas; adicionar um equipamento já presente incrementa sua quantidade; excluir um personagem remove seu inventário sem excluir equipamentos compartilhados.
 - Exportação planejada: JSON com dados do personagem e do inventário, baixado por um botão na tela de detalhes da ficha.
 
-Esses pontos vieram do escopo acadêmico entregue. As especificações detalhadas ainda precisam ser redigidas e aprovadas antes da implementação.
+Esses pontos vieram do escopo acadêmico entregue. As SPEC-01 a SPEC-03 foram aprovadas, mas ainda não foram implementadas; as decisões técnicas abertas nas SPEC-02 e SPEC-03 devem ser resolvidas antes do código.
 
 ## Escopo planejado no trabalho de Front-end III
 
@@ -39,16 +39,17 @@ O front-end usará HTML, CSS e JavaScript com `fetch()`. A proposta inclui consu
 
 - Repositório: [JpH-Hub/d20codex](https://github.com/JpH-Hub/d20codex).
 - `main` contém o projeto Spring Boot inicial (`3aa1065`).
-- `docs/spec-foundation` contém a documentação SDD (`4c40dd6`) e é a branch de trabalho atual. A documentação ainda não foi mesclada em `main`.
-- `docs/ROADMAP.md` mantém a SPEC-00 como **EM REVISÃO** e as SPEC-01 a SPEC-05 como **PENDENTE**.
-- A estrutura da SPEC-00 foi revisada pelo aluno; ela não foi marcada como CONCLUÍDA. Nenhuma SPEC futura começou.
+- A branch local de documentação atual é `docs/mandatory-skills`; a documentação ainda não foi mesclada em `main`.
+- `docs/ROADMAP.md` mantém a SPEC-00 como **CONCLUÍDA**, as SPEC-01 a SPEC-03 como **APROVADA** e as SPEC-04 e SPEC-05 como **PENDENTE**.
+- A SPEC-01 tem decisões técnicas registradas; as SPEC-02 e SPEC-03 ainda listam decisões a fechar antes da implementação.
+- Caveman e Ponytail estão instaladas globalmente neste dispositivo e são exigidas por `AGENTS.md` e `CONVENTIONS.md` nas sessões futuras.
 - `AGENTS.md` contém as regras permanentes, incluindo aprovação prévia das especificações e autorização explícita para commits, merges e pushes.
 
 ## Como continuar no outro dispositivo
 
-1. Clone o repositório e selecione `docs/spec-foundation`. Se usar SSH, configure uma chave SSH nesse outro dispositivo; cada dispositivo precisa de acesso próprio.
+1. Clone o repositório e selecione a branch de documentação disponível no remoto. Se usar SSH, configure uma chave SSH nesse outro dispositivo; cada dispositivo precisa de acesso próprio.
 2. Abra a pasta do repositório no Codex. Peça para ler `AGENTS.md`, `CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e este arquivo.
-3. Antes de iniciar a SPEC-01, conclua a revisão da SPEC-00 conforme orientação do aluno. Não implemente funcionalidades sem a SPEC correspondente aprovada.
+3. Antes de implementar uma SPEC aprovada, resolva suas decisões técnicas pendentes e apresente o plano exigido por `AGENTS.md`.
 4. Para uma tarefa nova, verifique `git status`, a branch atual e a base da branch. Preserve alterações existentes.
 
 O papel do Codex é ajudar a transformar cada etapa em uma especificação revisável, apontar inconsistências, implementar somente o que estiver aprovado, executar as verificações adequadas e relatar arquivos, testes e mudanças no Git. O aluno decide o escopo e autoriza commits, merges, pushes e a conclusão de cada SPEC.

@@ -3,6 +3,7 @@
 ## Desenvolvimento orientado por especificações
 
 - Leia `CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e a SPEC correspondente antes de iniciar uma tarefa.
+- Carregue as skills globais Caveman e Ponytail no início de cada sessão de desenvolvimento e aplique-as conforme `CONVENTIONS.md`.
 - Não implemente funcionalidades sem uma especificação aprovada.
 - Não inicie uma SPEC enquanto suas dependências não estiverem concluídas.
 - Não antecipe funcionalidades de etapas futuras.

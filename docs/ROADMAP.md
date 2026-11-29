@@ -2,10 +2,10 @@
 
 | Etapa | Objetivo | Status |
 | --- | --- | --- |
-| SPEC-00 | Organização inicial e documentação | EM REVISÃO |
-| SPEC-01 | Fundação técnica e CRUD de personagens | PENDENTE |
-| SPEC-02 | Integração com a API pública de D&D | PENDENTE |
-| SPEC-03 | Gerenciamento de inventário | PENDENTE |
+| SPEC-00 | Organização inicial e documentação | CONCLUÍDA |
+| SPEC-01 | Fundação técnica e CRUD de personagens | APROVADA |
+| SPEC-02 | Integração com a API pública de D&D | APROVADA |
+| SPEC-03 | Gerenciamento de inventário | APROVADA |
 | SPEC-04 | Exportação de fichas em JSON | PENDENTE |
 | SPEC-05 | Desenvolvimento do front-end | PENDENTE |
 

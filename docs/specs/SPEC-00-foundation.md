@@ -4,7 +4,7 @@
 
 - **Projeto:** D20 Codex.
 - **Etapa:** SPEC-00.
-- **Status:** EM REVISÃO.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -51,7 +51,7 @@ Nenhuma regra de negócio será implementada nesta etapa.
 - [x] SPEC-00 registrada.
 - [x] Estrutura das próximas especificações criada.
 - [x] Nenhum código-fonte da aplicação modificado.
-- [ ] Alterações revisadas e aprovadas pelo responsável pelo projeto.
+- [x] Alterações revisadas e aprovadas pelo responsável pelo projeto.
 
 ## 10. Estratégia de testes
 
@@ -59,8 +59,7 @@ Conferir a existência dos documentos, seus status e a branch atual. Comparar `m
 
 ## 11. Decisões pendentes
 
-- Aprovação da documentação desta etapa.
-- Aprovar a conclusão da SPEC-00 antes de alterar seu status para CONCLUÍDA.
+- Nenhuma.
 
 ## 12. Histórico de alterações
 
@@ -72,3 +71,4 @@ Conferir a existência dos documentos, seus status e a branch atual. Comparar `m
 | 2026-11-29 | Acesso SSH ao GitHub confirmado e branches `main` e `docs/spec-foundation` publicadas; resumo de passagem de contexto adicionado em `docs/HANDOFF.md` para continuidade em outro dispositivo. |
 | 2026-11-29 | Regras de autoria dos commits pelo aluno, sem coautoria de IA, e de nomenclatura técnica e commits em inglês adicionadas ao `AGENTS.md`. |
 | 2026-11-29 | `CONVENTIONS.md` criado com as diretrizes de arquitetura e código fornecidas pelo aluno, adaptadas para nomenclatura inteiramente em inglês conforme esclarecimento posterior. |
+| 2026-11-29 | Documentação aprovada pelo responsável pelo projeto; SPEC-00 marcada como CONCLUÍDA. |

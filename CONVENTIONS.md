@@ -55,3 +55,30 @@ Keep dependencies directed from Controller to Service to Repository for database
 - Declare fixed business-rule values as descriptively named `private static final` constants instead of repeating magic numbers or strings.
 - Use constructor injection. Do not use `@Autowired` on fields. Use Lombok's `@RequiredArgsConstructor` only if Lombok has been separately approved as a dependency.
 - Write comments only to explain why a decision or external constraint exists, not to restate what the code already says.
+
+## 6. Uso Obrigatório de Skills e Eficiência no Desenvolvimento
+
+### Caveman — Comunicação e economia de tokens
+
+- Use a skill Caveman como padrão de comunicação durante todo o desenvolvimento.
+- Responda de forma objetiva, concisa e tecnicamente precisa. Elimine introduções, repetições e explicações desnecessárias.
+- Não reproduza código já implementado nos arquivos. Resuma alterações, testes executados e problemas encontrados.
+- Forneça explicações detalhadas quando solicitadas ou tecnicamente necessárias.
+- Preserve a clareza de alertas, erros e decisões arquiteturais importantes.
+
+### Ponytail — Simplicidade e eficiência de código
+
+- Use a skill Ponytail em todas as tarefas de desenvolvimento, implementação, refatoração e revisão de código.
+- Antes de implementar, avalie a alternativa mais simples, legível e sustentável que satisfaça integralmente os requisitos.
+- Evite overengineering, complexidade desnecessária, soluções genéricas para problemas específicos e otimizações prematuras. Siga KISS e YAGNI.
+- Não crie abstrações, interfaces, classes, métodos ou camadas sem necessidade concreta. Não implemente funcionalidades não solicitadas.
+- Reutilize componentes existentes quando apropriado. Não adicione dependências externas quando os recursos existentes forem suficientes.
+- Simplicidade não dispensa organização, validações, testes ou tratamento de erros.
+
+### Hierarquia e compatibilidade
+
+- As diretrizes arquiteturais e de nomenclatura deste documento prevalecem sobre as instruções das skills.
+- Caveman orienta a concisão da comunicação; Ponytail orienta a simplicidade das soluções e do código. Use ambas conjuntamente por padrão, sem nova solicitação a cada tarefa.
+- Economia de tokens e redução de complexidade nunca comprometem segurança, legibilidade, manutenibilidade, arquitetura ou regras de negócio.
+- A proibição de abreviações em identificadores permanece obrigatória. Ponytail não justifica ignorar a arquitetura do projeto.
+- Invoque as skills pelos mecanismos suportados pelo Codex; mencioná-las neste documento não garante ativação automática. Em nova sessão, carregue Caveman e Ponytail antes de iniciar o desenvolvimento.
