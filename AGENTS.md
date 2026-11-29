@@ -2,7 +2,7 @@
 
 ## Desenvolvimento orientado por especificações
 
-- Leia `docs/PROJECT.md`, `docs/ROADMAP.md` e a SPEC correspondente antes de iniciar uma tarefa.
+- Leia `CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e a SPEC correspondente antes de iniciar uma tarefa.
 - Não implemente funcionalidades sem uma especificação aprovada.
 - Não inicie uma SPEC enquanto suas dependências não estiverem concluídas.
 - Não antecipe funcionalidades de etapas futuras.
@@ -28,6 +28,7 @@
 - Use inglês em toda a nomenclatura da arquitetura e do código: pacotes, diretórios técnicos, classes, interfaces, métodos, variáveis, constantes, DTOs, entidades, campos, rotas da API, tabelas, colunas e migrações.
 - Escreva nomes de testes, descrições de testes e comentários de código em inglês.
 - Preserve contratos externos e nomes exigidos por bibliotecas ou ferramentas quando não puderem ser alterados.
+- Siga as regras detalhadas de nomenclatura, camadas, DTOs e tratamento de erros em `CONVENTIONS.md`.
 
 ## Qualidade de código
 

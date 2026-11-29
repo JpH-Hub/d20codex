@@ -1,6 +1,6 @@
 # Passagem de contexto — D20 Codex
 
-Este arquivo resume o contexto necessário para continuar o projeto em outra instalação do Codex. Ele não é uma transcrição do chat. Leia também `AGENTS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e a SPEC da tarefa antes de alterar o projeto.
+Este arquivo resume o contexto necessário para continuar o projeto em outra instalação do Codex. Ele não é uma transcrição do chat. Leia também `AGENTS.md`, `CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e a SPEC da tarefa antes de alterar o projeto.
 
 ## Projeto e disciplinas
 
@@ -47,7 +47,7 @@ O front-end usará HTML, CSS e JavaScript com `fetch()`. A proposta inclui consu
 ## Como continuar no outro dispositivo
 
 1. Clone o repositório e selecione `docs/spec-foundation`. Se usar SSH, configure uma chave SSH nesse outro dispositivo; cada dispositivo precisa de acesso próprio.
-2. Abra a pasta do repositório no Codex. Peça para ler `AGENTS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e este arquivo.
+2. Abra a pasta do repositório no Codex. Peça para ler `AGENTS.md`, `CONVENTIONS.md`, `docs/PROJECT.md`, `docs/ROADMAP.md` e este arquivo.
 3. Antes de iniciar a SPEC-01, conclua a revisão da SPEC-00 conforme orientação do aluno. Não implemente funcionalidades sem a SPEC correspondente aprovada.
 4. Para uma tarefa nova, verifique `git status`, a branch atual e a base da branch. Preserve alterações existentes.
 
