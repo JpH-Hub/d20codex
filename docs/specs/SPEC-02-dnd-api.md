@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-02.
-- **Status:** APROVADA.
+- **Status:** EM IMPLEMENTAÇÃO.
 
 ## 2. Objetivo
 
@@ -36,18 +36,18 @@ Consultar dados de referência da D&D 5e SRD API, versão 2014, para apresentar 
 
 | Operação | Método e rota local | Resultado de sucesso |
 | --- | --- | --- |
-| Listar raças | `GET /api/reference/races` | `200 OK`, lista de `index` e `name` |
-| Detalhar raça | `GET /api/reference/races/{index}` | `200 OK`, detalhes selecionados da raça |
-| Listar classes | `GET /api/reference/classes` | `200 OK`, lista de `index` e `name` |
-| Detalhar classe | `GET /api/reference/classes/{index}` | `200 OK`, detalhes selecionados da classe |
-| Listar equipamentos | `GET /api/reference/equipment` | `200 OK`, lista de `index` e `name` |
-| Detalhar equipamento | `GET /api/reference/equipment/{index}` | `200 OK`, `index`, `name`, categoria, peso e descrição quando disponíveis |
+| Listar raças | `GET /api/dnd/races` | `200 OK`, lista de `index` e `name` |
+| Detalhar raça | `GET /api/dnd/races/{index}` | `200 OK`, detalhes selecionados da raça |
+| Listar classes | `GET /api/dnd/classes` | `200 OK`, lista de `index` e `name` |
+| Detalhar classe | `GET /api/dnd/classes/{index}` | `200 OK`, detalhes selecionados da classe |
+| Listar equipamentos | `GET /api/dnd/equipment` | `200 OK`, lista de `index` e `name` |
+| Detalhar equipamento | `GET /api/dnd/equipment/{index}` | `200 OK`, `index`, `name`, categoria, peso e descrição quando disponíveis |
 
-As listas vazias são `[]`. Os detalhes de raça e classe devem ter um contrato próprio com campos úteis para exibição; a seleção exata está em decisões pendentes. Campos ausentes na origem não devem ser inventados.
+As listas vazias são `[]`. Raça retorna `index`, `name`, `size`, `speed` e `languages` (`index`, `name`). Classe retorna `index`, `name`, `hitDie` e `savingThrows` (`index`, `name`). Equipamento retorna `index`, `name`, `category`, `weight` e `description` como lista de parágrafos. Campos opcionais ausentes na origem são `null` no detalhe, sem valores inventados; uma descrição vazia permanece `[]`.
 
 ### 6.2 Pesquisa e filtro propostos
 
-`GET /api/reference/equipment?name={text}&category={index}` pesquisa nomes sem diferenciar maiúsculas de minúsculas e filtra pela categoria externa. Os parâmetros são opcionais e combináveis. Uma pesquisa sem resultados retorna `200` com `[]`. A estratégia e o custo de obter categorias de todos os itens ainda precisam de decisão.
+`GET /api/dnd/equipment?name={text}&category={index}` pesquisa nomes sem diferenciar maiúsculas de minúsculas e filtra pela categoria externa. Os parâmetros são opcionais e combináveis. Uma pesquisa sem resultados retorna `200` com `[]`. Sem categoria, a busca usa a lista remota de equipamentos; com categoria, usa uma única chamada ao endpoint remoto da categoria, que já fornece seus equipamentos. O filtro por nome é aplicado em memória à lista recebida, sem chamada individual por item.
 
 ### 6.3 Falhas
 
@@ -88,14 +88,14 @@ As listas vazias são `[]`. Os detalhes de raça e classe devem ter um contrato 
 - Testar busca, filtro e combinação dos parâmetros após aprovação da estratégia.
 - Executar testes automatizados com cliente externo simulado e build pelo Gradle Wrapper.
 
-## 11. Decisões pendentes
+## 11. Decisões registradas
 
-1. Confirmar as rotas locais e quais campos de detalhes de raça e classe serão exibidos.
-2. Definir a estratégia de pesquisa/filtro de equipamentos: consulta ao catálogo remoto com enriquecimento de detalhes, endpoint de categorias ou outra solução. Evitar uma chamada por item sem avaliar custo e falhas.
-3. Definir idioma das respostas externas: inglês padrão ou `pt-BR`. A [API documenta tradução com fallback por campo](https://docs.dnd5eapi.co/reference/multilingual).
-4. Definir cliente HTTP, tempos limite e necessidade de dependência adicional.
-5. Confirmar formato de descrição e unidade/precisão de peso antes de persistir equipamentos na SPEC-03.
-6. Aprovar esta especificação antes de implementar a integração.
+1. As seis rotas da seção 6.1 e os campos de detalhe descritos acima foram aprovados.
+2. A pesquisa usa o catálogo ou o endpoint de categoria, seguido de filtro local por nome; não consulta cada equipamento individualmente.
+3. As respostas externas usam o inglês padrão da API, sem solicitar tradução.
+4. O cliente HTTP é `RestClient`, já disponível no projeto, com limite de conexão de 3 segundos e de leitura de 5 segundos; nenhuma dependência adicional foi aprovada ou adicionada.
+5. `desc` permanece uma lista de parágrafos em `description`. `weight` conserva o número original como decimal, sem conversão; para a SPEC-03, a unidade proposta é libra e a persistência de peso e descrição será confirmada naquela etapa.
+6. O plano de implementação foi aprovado pelo responsável pelo projeto em 2026-11-30. A conclusão da SPEC ainda depende de revisão e aprovação da implementação.
 
 ## 12. Histórico de alterações
 
@@ -104,3 +104,7 @@ As listas vazias são `[]`. Os detalhes de raça e classe devem ter um contrato 
 | 2026-11-29 | Estrutura inicial criada. |
 | 2026-11-29 | Contratos e limites da integração 2014 propostos para revisão. |
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões da seção 11 serão fechadas antes da implementação. |
+| 2026-11-30 | Decisões técnicas e plano aprovados; implementação iniciada na branch `feature/spec-02-dnd-reference`. |
+| 2026-11-30 | Nomes das classes e métodos de catálogo refinados; prefixo das rotas locais alterado para `/api/dnd` após revisão do responsável pelo projeto. |
+| 2026-11-30 | Removido o método intermediário `findCatalog`; cada listagem declara explicitamente a rota externa que consulta. |
+| 2026-11-30 | `description` do equipamento alterada para lista de parágrafos conforme decisão do responsável pelo projeto; a conversão para persistência será decidida na SPEC-03. |

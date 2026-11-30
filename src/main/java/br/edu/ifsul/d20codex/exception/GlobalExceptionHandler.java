@@ -22,6 +22,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(exception.getMessage()));
     }
 
+    @ExceptionHandler(InvalidDndCatalogRequestException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidReference(InvalidDndCatalogRequestException exception) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(ExternalIntegrationException.class)
+    public ResponseEntity<ErrorResponse> handleExternalIntegration(ExternalIntegrationException exception) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ErrorResponse(exception.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorResponse> handleValidation(MethodArgumentNotValidException exception) {
         Map<String, String> fieldErrors = new TreeMap<>();
