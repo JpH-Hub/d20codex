@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-01.
-- **Status:** APROVADA.
+- **Status:** EM IMPLEMENTAÇÃO.
 
 ## 2. Objetivo
 
@@ -111,3 +111,4 @@ As respostas de criação, consulta e atualização incluem todos os campos de 6
 | 2026-11-29 | Requisitos e critérios do CRUD propostos para revisão após a aprovação da SPEC-00. |
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões técnicas ainda pendentes antes da implementação. |
 | 2026-11-29 | Decisões técnicas aprovadas; contrato de erros, dependência de testes e limites de escopo registrados. |
+| 2026-11-29 | Implementação iniciada na branch `feature/spec-01-character-crud` após aprovação do plano. |
