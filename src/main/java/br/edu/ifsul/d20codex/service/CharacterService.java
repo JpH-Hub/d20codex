@@ -1,5 +1,6 @@
 package br.edu.ifsul.d20codex.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -29,7 +30,11 @@ public class CharacterService {
 
     @Transactional(readOnly = true)
     public List<CharacterResponse> findAllCharacters() {
-        return repository.findAll().stream().map(this::toResponse).toList();
+        List<CharacterResponse> responses = new ArrayList<>();
+        for (Character character : repository.findAll()) {
+            responses.add(toResponse(character));
+        }
+        return responses;
     }
 
     @Transactional(readOnly = true)
