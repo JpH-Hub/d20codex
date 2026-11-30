@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-01.
-- **Status:** EM IMPLEMENTAÇÃO.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -76,16 +76,16 @@ As respostas de criação, consulta e atualização incluem todos os campos de 6
 
 ## 9. Critérios de aceite
 
-- [ ] Criar um personagem válido retorna `201`, `Location`, `id` e `createdAt` gerados pelo servidor.
-- [ ] Listar funciona com zero ou mais personagens.
-- [ ] Consultar retorna o personagem pelo identificador.
-- [ ] Atualizar os campos editáveis preserva `id` e `createdAt`.
-- [ ] Excluir remove o personagem; uma consulta posterior retorna `404`.
-- [ ] Campos obrigatórios vazios e números fora de 1 a 20 retornam `400`.
-- [ ] Consulta, atualização e exclusão de identificador inexistente retornam `404`.
-- [ ] Controllers usam DTOs e delegam a lógica ao Service.
-- [ ] Testes da etapa passam e o build é executado com Java 21.
-- [ ] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
+- [x] Criar um personagem válido retorna `201`, `Location`, `id` e `createdAt` gerados pelo servidor.
+- [x] Listar funciona com zero ou mais personagens.
+- [x] Consultar retorna o personagem pelo identificador.
+- [x] Atualizar os campos editáveis preserva `id` e `createdAt`.
+- [x] Excluir remove o personagem; uma consulta posterior retorna `404`.
+- [x] Campos obrigatórios vazios e números fora de 1 a 20 retornam `400`.
+- [x] Consulta, atualização e exclusão de identificador inexistente retornam `404`.
+- [x] Controllers usam DTOs e delegam a lógica ao Service.
+- [x] Testes da etapa passam e o build é executado com Java 21.
+- [x] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
 
 ## 10. Estratégia de testes
 
@@ -112,3 +112,4 @@ As respostas de criação, consulta e atualização incluem todos os campos de 6
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões técnicas ainda pendentes antes da implementação. |
 | 2026-11-29 | Decisões técnicas aprovadas; contrato de erros, dependência de testes e limites de escopo registrados. |
 | 2026-11-29 | Implementação iniciada na branch `feature/spec-01-character-crud` após aprovação do plano. |
+| 2026-11-30 | Implementação revisada e aprovada pelo responsável pelo projeto; critérios de aceite confirmados e SPEC-01 marcada como CONCLUÍDA. |
