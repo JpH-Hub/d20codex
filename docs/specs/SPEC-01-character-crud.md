@@ -112,3 +112,4 @@ As respostas de criação, consulta e atualização incluem todos os campos de 6
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões técnicas ainda pendentes antes da implementação. |
 | 2026-11-29 | Decisões técnicas aprovadas; contrato de erros, dependência de testes e limites de escopo registrados. |
 | 2026-11-29 | Implementação iniciada na branch `feature/spec-01-character-crud` após aprovação do plano. |
+| 2026-11-30 | Conversão da listagem para DTOs simplificada com laço explícito, sem alterar o contrato da API. |
