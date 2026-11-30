@@ -4,7 +4,7 @@ These conventions apply to future implementation work. They do not authorize sta
 
 ## 1. Naming and language
 
-- Use English for architecture and code identifiers: packages, classes, interfaces, methods, variables, parameters, fields, constants, API routes, database objects, tests, error messages, and commit messages.
+- Use English for architecture and code identifiers: packages, classes, interfaces, methods, variables, parameters, fields, constants, API routes, database objects, tests, and error messages. Commit messages follow section 7.
 - Use complete, descriptive names. Avoid informal abbreviations such as `char`, `qty`, `equip`, `desc`, `req`, or `res`. Established technical acronyms and names required by frameworks or external contracts may be retained, such as `DTO`, `API`, `id`, and `JpaRepository`.
 - Prefer names such as `character`, `quantity`, `equipment`, `description`, `category`, `request`, `response`, `CharacterRepository`, and `findCharacterById`.
 - Boolean fields and methods must express a clear state or question, such as `equipped`, `isEquipped()`, or `existsByExternalId()`.
@@ -82,3 +82,11 @@ Keep dependencies directed from Controller to Service to Repository for database
 - Economia de tokens e redução de complexidade nunca comprometem segurança, legibilidade, manutenibilidade, arquitetura ou regras de negócio.
 - A proibição de abreviações em identificadores permanece obrigatória. Ponytail não justifica ignorar a arquitetura do projeto.
 - Invoque as skills pelos mecanismos suportados pelo Codex; mencioná-las neste documento não garante ativação automática. Em nova sessão, carregue Caveman e Ponytail antes de iniciar o desenvolvimento.
+
+## 7. Mensagens de commit
+
+- Use o formato `tipo(escopo): descrição`.
+- Use um tipo que represente a mudança, como `feat`, `fix`, `refactor`, `test`, `docs` ou `chore`.
+- Indique no escopo a parte afetada do projeto, com um nome curto e claro.
+- Escreva a descrição em português, explicando objetivamente o que foi feito.
+- Exemplo: `feat(characters): adiciona CRUD de personagens`.

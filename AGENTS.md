@@ -22,7 +22,7 @@
 - Não execute comandos destrutivos sem autorização.
 - Não faça commits, merges ou pushes sem autorização explícita.
 - Em commits autorizados, use o nome e o e-mail Git configurados pelo aluno como autor. Nunca use Codex, ChatGPT, OpenAI ou outro assistente como autor ou coautor; não adicione trailers `Co-authored-by` ou créditos equivalentes para IA.
-- Escreva as mensagens de commit em inglês.
+- Escreva as mensagens de commit conforme o formato e o idioma definidos em `CONVENTIONS.md`.
 
 ## Idioma e nomenclatura técnica
 
