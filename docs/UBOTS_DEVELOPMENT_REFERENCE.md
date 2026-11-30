@@ -15,18 +15,18 @@ O BFF é útil quando há uma responsabilidade concreta entre a tela e a API: pr
 
 ## 2. Fluxo mínimo no D20 Codex
 
-Para listar e criar personagens, o Angular moderno chama a API REST Spring diretamente. O Spring já possui Controller, Service e Repository. Não há motivo para adicionar um BFF Node somente para repassar essas chamadas.
+Para listar e criar personagens, o Angular moderno chama o BFF Node no repositório `d20codex-web`. O BFF encaminha as chamadas à API REST Spring e adapta respostas ou falhas para a tela quando necessário. O Spring mantém Controller, Service, Repository e as regras de negócio.
 
 ```text
-Componente Angular → service HTTP → API Spring → Service → Repository → PostgreSQL
-Componente Angular ← service HTTP ← resposta JSON ← Service ← Repository ← banco
+Componente Angular → service HTTP → BFF Node → API Spring → Service → Repository → PostgreSQL
+Componente Angular ← service HTTP ← BFF Node ← resposta JSON ← Service ← Repository ← banco
 ```
 
-Para mostrar a **função de adaptação** de uma API externa, uma tela de referência chama um endpoint local da SPEC-02. O Spring consulta a API pública de D&D e devolve um DTO do D20. Nesse fluxo, o Spring exerce um papel semelhante ao de um BFF, mas continua sendo o backend do projeto; não existe um serviço BFF separado.
+Para mostrar a **função de adaptação** de uma API externa, uma tela de referência chama o BFF, que consulta um endpoint da SPEC-02 no Spring. O Spring consulta a API pública de D&D e devolve um DTO do D20. O BFF continua específico da interface; a integração com D&D e as regras de domínio permanecem no Spring.
 
 ```text
-Componente Angular → service HTTP → API Spring → client de integração → API pública de D&D
-Componente Angular ← service HTTP ← DTO do D20 ← mapeamento          ← resposta externa
+Componente Angular → service HTTP → BFF Node → API Spring → client de integração → API pública de D&D
+Componente Angular ← service HTTP ← BFF Node ← DTO do D20 ← mapeamento ← resposta externa
 ```
 
 ## 3. Equivalências para explicar o fluxo
@@ -45,9 +45,9 @@ AngularJS e Angular moderno **não usam a mesma sintaxe ou estrutura de projeto*
 
 ## 4. Recorte para o PDI
 
-1. Abrir a lista: componente pede dados ao service; o service chama `GET /api/characters`; a resposta atualiza a lista.
-2. Criar personagem: formulário valida os campos; o service chama `POST /api/characters`; o componente mostra o personagem criado ou um erro.
-3. Consultar referência: o front chama o Spring; o Spring adapta a resposta da API pública de D&D; a tela renderiza os dados.
-4. Na apresentação, explicar onde o BFF Node fica no fluxo da Ubots e por que o mini app não precisa de um serviço separado.
+1. Abrir a lista: componente pede dados ao service; o service chama o BFF; o BFF consulta `GET /api/characters` no Spring; a resposta atualiza a lista.
+2. Criar personagem: formulário valida os campos; o service chama o BFF; o BFF encaminha a criação ao Spring; o componente mostra o personagem criado ou um erro.
+3. Consultar referência: o front chama o BFF; o BFF chama o Spring; o Spring adapta a resposta da API pública de D&D; a tela renderiza os dados.
+4. Na apresentação, explicar a responsabilidade do BFF Node e a diferença entre adaptar uma resposta para a tela e aplicar regras de negócio no Spring.
 
 Ficam fora deste recorte autenticação, permissões, multi-tenant, interceptores, store global, componentes de interface externos e reprodução do frontend legado da Ubots.
