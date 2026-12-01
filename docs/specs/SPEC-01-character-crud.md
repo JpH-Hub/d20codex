@@ -114,3 +114,4 @@ As respostas de criação, consulta e atualização incluem todos os campos de 6
 | 2026-11-29 | Implementação iniciada na branch `feature/spec-01-character-crud` após aprovação do plano. |
 | 2026-11-30 | Conversão da listagem para DTOs simplificada com laço explícito, sem alterar o contrato da API. |
 | 2026-11-30 | Implementação revisada e aprovada pelo responsável pelo projeto; critérios de aceite confirmados e SPEC-01 marcada como CONCLUÍDA. |
+| 2026-12-01 | Correção de validação: textos acima de 255 caracteres passam a retornar `400` com `fieldErrors` antes de chegar ao PostgreSQL. |
