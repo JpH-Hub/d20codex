@@ -53,15 +53,21 @@ class DndCatalogTests {
         server.expect(once(), requestTo(BASE_URL + "/classes/fighter"))
                 .andRespond(withSuccess("{\"index\":\"fighter\",\"name\":\"Fighter\",\"hit_die\":10,\"saving_throws\":[{\"index\":\"str\",\"name\":\"STR\"}]}", MediaType.APPLICATION_JSON));
         server.expect(once(), requestTo(BASE_URL + "/equipment/longsword"))
-                .andRespond(withSuccess("{\"index\":\"longsword\",\"name\":\"Longsword\",\"equipment_category\":{\"index\":\"weapon\",\"name\":\"Weapon\"},\"weight\":3,\"desc\":[\"First\",\"Second\"]}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("{\"index\":\"longsword\",\"name\":\"Longsword\",\"equipment_category\":{\"index\":\"weapon\",\"name\":\"Weapon\"},\"properties\":[{\"index\":\"versatile\",\"name\":\"Versatile\"}],\"weight\":3,\"desc\":[\"First\",\"Second\"]}", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(BASE_URL + "/equipment/greatsword"))
+                .andRespond(withSuccess("{\"index\":\"greatsword\",\"name\":\"Greatsword\",\"equipment_category\":{\"index\":\"weapon\",\"name\":\"Weapon\"},\"properties\":[{\"index\":\"two-handed\",\"name\":\"Two-Handed\"}]}", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(BASE_URL + "/equipment/shield"))
+                .andRespond(withSuccess("{\"index\":\"shield\",\"name\":\"Shield\",\"equipment_category\":{\"index\":\"armor\",\"name\":\"Armor\"},\"armor_category\":\"Shield\"}", MediaType.APPLICATION_JSON));
 
         assertEquals(List.of(new DndCatalogEntry("elf", "Elf")), service.findAllRaces());
         assertEquals(new RaceDetail("elf", "Elf", "Medium", 30,
                 List.of(new DndCatalogEntry("elvish", "Elvish"))), service.findRace("elf"));
         assertEquals(new DndClassDetail("fighter", "Fighter", 10,
                 List.of(new DndCatalogEntry("str", "STR"))), service.findClass("fighter"));
-        assertEquals(new EquipmentDetail("longsword", "Longsword", "Weapon", new BigDecimal("3"),
+        assertEquals(new EquipmentDetail("longsword", "Longsword", "Weapon", null, false, new BigDecimal("3"),
                 List.of("First", "Second")), service.findEquipmentByIndex("longsword"));
+        assertEquals(true, service.findEquipmentByIndex("greatsword").twoHanded());
+        assertEquals("Shield", service.findEquipmentByIndex("shield").armorCategory());
         server.verify();
     }
 
@@ -137,7 +143,8 @@ class DndCatalogTests {
         when(service.findClass("fighter")).thenReturn(new DndClassDetail("fighter", "Fighter", 10, List.of()));
         when(service.findEquipment(null, null)).thenReturn(List.of());
         when(service.findEquipmentByIndex("longsword")).thenReturn(
-                new EquipmentDetail("longsword", "Longsword", "Weapon", new BigDecimal("3"), List.of("First", "Second")));
+                new EquipmentDetail("longsword", "Longsword", "Weapon", null, false,
+                        new BigDecimal("3"), List.of("First", "Second")));
         when(service.findRace("missing")).thenThrow(new ResourceNotFoundException("D&D reference not found"));
         when(service.findClass("bad")).thenThrow(new ExternalIntegrationException("D&D reference service is unavailable"));
         when(service.findEquipment(null, "invalid!")).thenThrow(new InvalidDndCatalogRequestException("Invalid reference index"));

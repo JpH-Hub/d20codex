@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-04.
-- **Status:** EM IMPLEMENTAÇÃO.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -72,7 +72,7 @@ Para um personagem sem itens, `inventory` é `[]`; os demais campos continuam pr
 - [x] A exportação reflete os dados persistidos e não chama a API externa nem grava no banco.
 - [x] Personagem inexistente retorna `404`; identificador malformado retorna `400`, ambos sem arquivo.
 - [x] Testes automatizados cobrem conteúdo, inventário vazio, cabeçalhos e erros; o build passa com Java 21.
-- [ ] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
+- [x] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
 
 ## 10. Estratégia de testes
 
@@ -99,3 +99,4 @@ Para um personagem sem itens, `inventory` é `[]`; os demais campos continuam pr
 | 2026-11-30 | Especificação aprovada pelo responsável pelo projeto; implementação condicionada à conclusão das dependências. |
 | 2026-12-01 | Contrato de equipamento alinhado à SPEC-03 por decisão do responsável pelo projeto; dependências concluídas. |
 | 2026-12-01 | Endpoint de exportação implementado e testado com MockMvc e PostgreSQL real; build com Java 21 aprovado. Aguardando revisão do responsável antes de concluir a SPEC. |
+| 2026-12-01 | Implementação aprovada pelo responsável; SPEC concluída. A extensão da SPEC-06 acrescenta `equippedQuantity` ao inventário exportado. |

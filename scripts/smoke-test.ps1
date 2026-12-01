@@ -27,7 +27,10 @@ function Query-Database($sql) {
 }
 
 try {
-    $existingEquipment = Query-Database "select count(*) from equipment where external_id = 'longsword'"
+    $equipmentBeforeTest = @{}
+    foreach ($externalId in @('longsword', 'shield', 'chain-mail', 'leather-armor', 'greatsword')) {
+        $equipmentBeforeTest[$externalId] = Query-Database "select count(*) from equipment where external_id = '$externalId'"
+    }
     foreach ($path in @('/api/dnd/races', '/api/dnd/races/elf', '/api/dnd/classes',
             '/api/dnd/classes/fighter', '/api/dnd/equipment', '/api/dnd/equipment/longsword',
             '/api/dnd/equipment?name=longsword&category=weapon')) {
@@ -74,8 +77,41 @@ try {
     $equipped = Request 'PUT' "$firstPath/$itemId/equipped" @{ equipped = $true }
     Assert-Result ($equipped.Status -eq 200 -and $equipped.Data.equipped) 'Equipped update failed'
     Assert-Result ((Query-Database "select quantity || ':' || equipped from inventory_items where id = $itemId") -eq '4:true') 'Inventory update was not persisted'
+    $null = Query-Database "update inventory_items set equipped_quantity = null where id = $itemId"
+    $null = Query-Database "update equipment set two_handed = null where id = $equipmentId"
+    $legacyItem = Request 'GET' $firstPath
+    Assert-Result ($legacyItem.Status -eq 200 -and $legacyItem.Data[0].equippedQuantity -eq 1) 'Legacy equipped state was not read'
+    $twoSwords = Request 'PUT' "$firstPath/$itemId/equipped-quantity" @{ equippedQuantity = 2 }
+    Assert-Result ($twoSwords.Status -eq 200 -and $twoSwords.Data.equippedQuantity -eq 2) 'Two identical swords were not equipped'
+    Assert-Result ((Query-Database "select equipped_quantity from inventory_items where id = $itemId") -eq '2') 'Equipped quantity was not persisted'
+    Assert-Result ((Query-Database "select two_handed from equipment where id = $equipmentId") -eq 'f') 'Legacy weapon properties were not refreshed'
+    Assert-Result ((Request 'PUT' "$firstPath/$itemId/equipped-quantity" @{ equippedQuantity = 3 }).Status -eq 409) 'Three swords were allowed in two hands'
+    Assert-Result ((Request 'PUT' "$firstPath/$itemId/quantity" @{ quantity = 1 }).Status -eq 400) 'Quantity was reduced below equipped quantity'
+
+    $shield = Request 'POST' $firstPath @{ externalId = 'shield'; quantity = 2 }
+    Assert-Result ($shield.Status -eq 201) 'Shield was not added'
+    $null = Query-Database "update equipment set armor_category = null where id = $($shield.Data.equipment.id)"
+    $shieldPath = "$firstPath/$($shield.Data.id)/equipped-quantity"
+    Assert-Result ((Request 'PUT' $shieldPath @{ equippedQuantity = 1 }).Status -eq 409) 'Shield was allowed with two swords'
+    Assert-Result ((Request 'PUT' "$firstPath/$itemId/equipped-quantity" @{ equippedQuantity = 1 }).Status -eq 200) 'Sword was not reduced to one hand'
+    Assert-Result ((Request 'PUT' $shieldPath @{ equippedQuantity = 1 }).Status -eq 200) 'Shield was not equipped beside one sword'
+    Assert-Result ((Request 'PUT' $shieldPath @{ equippedQuantity = 2 }).Status -eq 409) 'Two shields were equipped'
+    Assert-Result ((Query-Database "select armor_category from equipment where external_id = 'shield'") -eq 'Shield') 'Shield metadata was not persisted'
+
+    $chainMail = Request 'POST' $firstPath @{ externalId = 'chain-mail'; quantity = 1 }
+    $leatherArmor = Request 'POST' $firstPath @{ externalId = 'leather-armor'; quantity = 1 }
+    Assert-Result ((Request 'PUT' "$firstPath/$($chainMail.Data.id)/equipped-quantity" @{ equippedQuantity = 1 }).Status -eq 200) 'Armor was not equipped'
+    Assert-Result ((Request 'PUT' "$firstPath/$($leatherArmor.Data.id)/equipped-quantity" @{ equippedQuantity = 1 }).Status -eq 409) 'Two armor suits were equipped'
+
+    $greatsword = Request 'POST' $firstPath @{ externalId = 'greatsword'; quantity = 1 }
+    $greatswordPath = "$firstPath/$($greatsword.Data.id)/equipped-quantity"
+    Assert-Result ((Request 'PUT' $greatswordPath @{ equippedQuantity = 1 }).Status -eq 409) 'Two-handed sword was allowed with shield'
+    Assert-Result ((Request 'PUT' $shieldPath @{ equippedQuantity = 0 }).Status -eq 200) 'Shield was not unequipped'
+    Assert-Result ((Request 'PUT' "$firstPath/$itemId/equipped-quantity" @{ equippedQuantity = 0 }).Status -eq 200) 'Sword was not unequipped'
+    Assert-Result ((Request 'PUT' $greatswordPath @{ equippedQuantity = 1 }).Status -eq 200) 'Two-handed sword was not equipped'
+    Assert-Result ((Query-Database "select two_handed from equipment where external_id = 'greatsword'") -eq 't') 'Two-handed property was not persisted'
     $firstList = Request 'GET' $firstPath
-    Assert-Result ($firstList.Status -eq 200 -and @($firstList.Data).Count -eq 1) 'Inventory list is incorrect'
+    Assert-Result ($firstList.Status -eq 200 -and @($firstList.Data).Count -eq 5) 'Inventory list is incorrect'
 
     $shared = Request 'POST' $secondPath @{ externalId = 'longsword'; quantity = 1 }
     Assert-Result ($shared.Status -eq 201 -and $shared.Data.equipment.id -eq $equipmentId) 'Equipment was duplicated'
@@ -85,7 +121,8 @@ try {
     $databaseStateBeforeExport = Query-Database "select (select count(*) from characters) || ':' || (select count(*) from equipment) || ':' || (select count(*) from inventory_items)"
     $export = Request 'GET' "/api/characters/$firstId/export"
     Assert-Result ($export.Status -eq 200 -and $export.Data.name -eq 'Updated Smoke Test' -and $export.Data.level -eq 2) 'Character export is incorrect'
-    Assert-Result (@($export.Data.inventory).Count -eq 1 -and $export.Data.inventory[0].equipment.externalId -eq 'longsword' -and $export.Data.inventory[0].quantity -eq 4 -and $export.Data.inventory[0].equipped) 'Inventory export is incorrect'
+    $exportedSword = $export.Data.inventory | Where-Object { $_.equipment.externalId -eq 'greatsword' }
+    Assert-Result (@($export.Data.inventory).Count -eq 5 -and $exportedSword.equippedQuantity -eq 1 -and $exportedSword.equipped) 'Inventory export is incorrect'
     Assert-Result ((Query-Database "select (select count(*) from characters) || ':' || (select count(*) from equipment) || ':' || (select count(*) from inventory_items)") -eq $databaseStateBeforeExport) 'Export modified database rows'
 
     $invalid = Request 'POST' $firstPath @{ externalId = 'longsword'; quantity = 0 }
@@ -103,13 +140,15 @@ try {
     Assert-Result ((Request 'DELETE' "$secondPath/$secondItemId").Status -eq 204) 'Item deletion failed'
     Assert-Result ((Query-Database "select count(*) from equipment where id = $equipmentId") -eq '1') 'Shared equipment was deleted'
 
-    Write-Output 'PASS: All 17 HTTP routes, JSON export and character/inventory persistence in PostgreSQL.'
+    Write-Output 'PASS: HTTP routes, equipment rules, JSON export and PostgreSQL persistence.'
 } finally {
     foreach ($characterId in $createdCharacters) {
         try { $null = Request 'DELETE' "/api/characters/$characterId" } catch { Write-Warning "Could not clean up character $characterId" }
     }
-    if ($existingEquipment -eq '0') {
-        $null = Query-Database "delete from equipment where external_id = 'longsword' and not exists (select 1 from inventory_items where equipment_id = equipment.id)"
+    foreach ($externalId in $equipmentBeforeTest.Keys) {
+        if ($equipmentBeforeTest[$externalId] -eq '0') {
+            $null = Query-Database "delete from equipment where external_id = '$externalId' and not exists (select 1 from inventory_items where equipment_id = equipment.id)"
+        }
     }
     Pop-Location
 }

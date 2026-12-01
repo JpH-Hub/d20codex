@@ -40,4 +40,6 @@ Em outro terminal PowerShell, execute `./scripts/smoke-test.ps1`. O script consu
 
 Para baixar a ficha de um personagem existente, execute `Invoke-WebRequest http://localhost:8080/api/characters/1/export -OutFile character-1.json`, substituindo `1` pelo ID desejado. O arquivo contém os dados do personagem e seu inventário salvo.
 
+Para usar duas unidades iguais de uma arma, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped-quantity` com `{"equippedQuantity":2}`. A resposta e a exportação mostram `equippedQuantity`; `equipped` permanece como indicador de pelo menos uma unidade em uso. A rota `/equipped` com `{"equipped":true}` ou `false` continua disponível. Combinações que excedem duas mãos, um escudo ou uma armadura retornam `409` sem alterar os outros itens.
+
 O workflow em `.github/workflows/ci.yml` executa `gradlew build` em pushes e pull requests. Não há deploy automático.

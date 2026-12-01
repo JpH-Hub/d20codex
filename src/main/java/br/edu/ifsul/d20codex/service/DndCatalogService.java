@@ -72,7 +72,16 @@ public class DndCatalogService {
         validateIndex(index);
         DndApiClient.EquipmentResource equipment = dndApiClient.findEquipment(index);
         String category = equipment.equipmentCategory() == null ? null : equipment.equipmentCategory().name();
-        return new EquipmentDetail(equipment.index(), equipment.name(), category, equipment.weight(), equipment.desc());
+        boolean twoHanded = false;
+        if (equipment.properties() != null) {
+            for (DndCatalogEntry property : equipment.properties()) {
+                if (property != null && "two-handed".equals(property.index())) {
+                    twoHanded = true;
+                }
+            }
+        }
+        return new EquipmentDetail(equipment.index(), equipment.name(), category,
+                equipment.armorCategory(), twoHanded, equipment.weight(), equipment.desc());
     }
 
     private void validateIndex(String index) {
