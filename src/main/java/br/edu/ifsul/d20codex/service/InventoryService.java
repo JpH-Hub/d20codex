@@ -69,9 +69,6 @@ public class InventoryService {
     public InventoryItemResponse updateQuantity(Long characterId, Long itemId, int quantity) {
         lockCharacter(characterId);
         InventoryItem item = findItem(characterId, itemId);
-        if (quantity < item.getEquippedQuantity()) {
-            throw new InvalidInventoryRequestException("Quantity cannot be less than equipped quantity");
-        }
         item.setQuantity(quantity);
         return toResponse(item);
     }
@@ -80,14 +77,11 @@ public class InventoryService {
     public InventoryItemResponse updateEquipped(Long characterId, Long itemId, boolean equipped) {
         lockCharacter(characterId);
         InventoryItem item = findItem(characterId, itemId);
-        int equippedQuantity = equipped ? Math.max(1, item.getEquippedQuantity()) : 0;
-        return changeEquippedQuantity(characterId, item, equippedQuantity);
-    }
-
-    @Transactional
-    public InventoryItemResponse updateEquippedQuantity(Long characterId, Long itemId, int equippedQuantity) {
-        lockCharacter(characterId);
-        return changeEquippedQuantity(characterId, findItem(characterId, itemId), equippedQuantity);
+        if (equipped) {
+            validateEquipmentUse(characterId, item);
+        }
+        item.setEquipped(equipped);
+        return toResponse(item);
     }
 
     @Transactional
@@ -107,32 +101,36 @@ public class InventoryService {
                 .orElseThrow(() -> new ResourceNotFoundException("Character not found: " + characterId));
     }
 
-    private InventoryItemResponse changeEquippedQuantity(Long characterId, InventoryItem item, int equippedQuantity) {
-        if (equippedQuantity < 0 || equippedQuantity > item.getQuantity()) {
-            throw new InvalidInventoryRequestException("Equipped quantity must be between zero and quantity");
-        }
-        if (equippedQuantity > 0) {
-            validateEquipmentUse(characterId, item, equippedQuantity);
-        }
-        item.setEquippedQuantity(equippedQuantity);
-        return toResponse(item);
-    }
-
-    private void validateEquipmentUse(Long characterId, InventoryItem target, int equippedQuantity) {
+    private void validateEquipmentUse(Long characterId, InventoryItem target) {
         Equipment targetEquipment = target.getEquipment();
         loadEquipmentRules(targetEquipment);
-        long occupiedHands = countOccupiedHands(targetEquipment, equippedQuantity);
-        long equippedShields = isShield(targetEquipment) ? equippedQuantity : 0;
-        long equippedArmor = isArmorSuit(targetEquipment) ? equippedQuantity : 0;
-        for (InventoryItem other : inventoryItemRepository.findByCharacterId(characterId)) {
-            if (other.getId().equals(target.getId()) || other.getEquippedQuantity() == 0) {
+        int occupiedHands = countOccupiedHands(targetEquipment);
+        int equippedShields = isShield(targetEquipment) ? 1 : 0;
+        int equippedArmor = isArmorSuit(targetEquipment) ? 1 : 0;
+        List<InventoryItem> inventory = inventoryItemRepository.findByCharacterId(characterId);
+        for (InventoryItem other : inventory) {
+            if (other.getId().equals(target.getId()) || !other.isEquipped()) {
                 continue;
             }
             Equipment equipment = other.getEquipment();
             loadEquipmentRules(equipment);
-            occupiedHands += countOccupiedHands(equipment, other.getEquippedQuantity());
-            if (isShield(equipment)) { equippedShields += other.getEquippedQuantity(); }
-            if (isArmorSuit(equipment)) { equippedArmor += other.getEquippedQuantity(); }
+            occupiedHands += countOccupiedHands(equipment);
+            if (isShield(equipment)) { equippedShields++; }
+            if (isArmorSuit(equipment)) { equippedArmor++; }
+        }
+        if ("Weapon".equalsIgnoreCase(targetEquipment.getCategory()) && occupiedHands > 2) {
+            for (InventoryItem other : inventory) {
+                if (other.getId().equals(target.getId()) || !other.isEquipped()) {
+                    continue;
+                }
+                Equipment equipment = other.getEquipment();
+                if ("Weapon".equalsIgnoreCase(equipment.getCategory())
+                        || Boolean.TRUE.equals(targetEquipment.getTwoHanded()) && isShield(equipment)) {
+                    other.setEquipped(false);
+                    occupiedHands -= countOccupiedHands(equipment);
+                    if (isShield(equipment)) { equippedShields--; }
+                }
+            }
         }
         if (occupiedHands > 2 || equippedShields > 1 || equippedArmor > 1) {
             throw new InventoryConflictException("Equipment exceeds available hands, shields or armor");
@@ -150,11 +148,11 @@ public class InventoryService {
         }
     }
 
-    private long countOccupiedHands(Equipment equipment, int equippedQuantity) {
+    private int countOccupiedHands(Equipment equipment) {
         if ("Weapon".equalsIgnoreCase(equipment.getCategory())) {
-            return (long) equippedQuantity * (Boolean.TRUE.equals(equipment.getTwoHanded()) ? 2 : 1);
+            return Boolean.TRUE.equals(equipment.getTwoHanded()) ? 2 : 1;
         }
-        return isShield(equipment) ? equippedQuantity : 0;
+        return isShield(equipment) ? 1 : 0;
     }
 
     private boolean isShield(Equipment equipment) {
@@ -179,6 +177,6 @@ public class InventoryService {
         Equipment equipment = item.getEquipment();
         return new InventoryItemResponse(item.getId(), new EquipmentResponse(equipment.getId(),
                 equipment.getExternalId(), equipment.getName(), equipment.getCategory()),
-                item.getQuantity(), item.getEquippedQuantity(), item.isEquipped());
+                item.getQuantity(), item.isEquipped());
     }
 }

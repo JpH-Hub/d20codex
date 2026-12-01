@@ -151,27 +151,25 @@ class InventoryTests {
                 .andExpect(status().isBadRequest());
         mvc.perform(put(base + "/7/equipped").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(put(base + "/7/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"equippedQuantity\":-1}")).andExpect(status().isBadRequest());
         when(controllerService.findInventory(1L)).thenReturn(List.of());
         mvc.perform(get(base)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 1, 0, false), true));
+                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 1, false), true));
         mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.equipment.externalId").value("rope"));
         when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 2, 0, false), false));
+                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 2, false), false));
         mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.quantity").value(2));
-        when(controllerService.updateEquippedQuantity(1L, 7L, 2)).thenReturn(new InventoryItemResponse(7L,
-                new EquipmentResponse(5L, "rope", "Rope", null), 2, 2, true));
-        mvc.perform(put(base + "/7/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"equippedQuantity\":2}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.equippedQuantity").value(2));
-        when(controllerService.updateEquippedQuantity(1L, 8L, 2))
+        when(controllerService.updateEquipped(1L, 7L, true)).thenReturn(new InventoryItemResponse(7L,
+                new EquipmentResponse(5L, "rope", "Rope", null), 2, true));
+        mvc.perform(put(base + "/7/equipped").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipped\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.equipped").value(true));
+        when(controllerService.updateEquipped(1L, 8L, true))
                 .thenThrow(new InventoryConflictException("Equipment exceeds available hands"));
-        mvc.perform(put(base + "/8/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"equippedQuantity\":2}"))
+        mvc.perform(put(base + "/8/equipped").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equipped\":true}"))
                 .andExpect(status().isConflict());
         when(controllerService.findInventory(9L)).thenThrow(new ResourceNotFoundException("Character not found: 9"));
         mvc.perform(get("/api/characters/9/inventory-items")).andExpect(status().isNotFound());

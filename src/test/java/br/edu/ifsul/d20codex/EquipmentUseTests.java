@@ -17,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import br.edu.ifsul.d20codex.dto.EquipmentDetail;
-import br.edu.ifsul.d20codex.exception.InvalidInventoryRequestException;
 import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.model.Character;
 import br.edu.ifsul.d20codex.model.Equipment;
@@ -43,61 +42,78 @@ class EquipmentUseTests {
     }
 
     @Test
-    void allowsTwoIdenticalSwordsButRejectsThreeAndPreservesBooleanCompatibility() {
+    void equipsOneUnitFromAStackAndAllowsUnequipping() {
         InventoryItem sword = addItem("shortsword", "Weapon", null, false, 3);
 
-        assertEquals(2, service.updateEquippedQuantity(1L, sword.getId(), 2).equippedQuantity());
-        assertThrows(InventoryConflictException.class, () -> service.updateEquippedQuantity(1L, sword.getId(), 3));
-        assertEquals(2, service.updateEquipped(1L, sword.getId(), true).equippedQuantity());
-        assertThrows(InvalidInventoryRequestException.class, () -> service.updateQuantity(1L, sword.getId(), 1));
+        assertTrue(service.updateEquipped(1L, sword.getId(), true).equipped());
+        assertTrue(service.updateEquipped(1L, sword.getId(), true).equipped());
+        assertEquals(1, service.updateQuantity(1L, sword.getId(), 1).quantity());
         assertFalse(service.updateEquipped(1L, sword.getId(), false).equipped());
-        assertEquals(0, sword.getEquippedQuantity());
+        assertFalse(sword.isEquipped());
     }
 
     @Test
-    void rejectsThirdWeaponAndSecondShield() {
+    void replacesTwoWeaponsAndRejectsSecondShield() {
         InventoryItem first = addItem("shortsword", "Weapon", null, false, 1);
         InventoryItem second = addItem("dagger", "Weapon", null, false, 1);
         InventoryItem third = addItem("longsword", "Weapon", null, false, 1);
         InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
         InventoryItem otherShield = addItem("other-shield", "Armor", "Shield", false, 1);
 
-        service.updateEquippedQuantity(1L, first.getId(), 1);
-        service.updateEquippedQuantity(1L, second.getId(), 1);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquippedQuantity(1L, third.getId(), 1));
-        assertEquals(0, third.getEquippedQuantity());
-        service.updateEquippedQuantity(1L, second.getId(), 0);
-        service.updateEquippedQuantity(1L, shield.getId(), 1);
-        service.updateEquippedQuantity(1L, first.getId(), 0);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquippedQuantity(1L, otherShield.getId(), 1));
+        service.updateEquipped(1L, first.getId(), true);
+        service.updateEquipped(1L, second.getId(), true);
+        assertTrue(service.updateEquipped(1L, third.getId(), true).equipped());
+        assertFalse(first.isEquipped());
+        assertFalse(second.isEquipped());
+        service.updateEquipped(1L, third.getId(), false);
+        service.updateEquipped(1L, first.getId(), true);
+        service.updateEquipped(1L, shield.getId(), true);
+        service.updateEquipped(1L, first.getId(), false);
+        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, otherShield.getId(), true));
     }
 
     @Test
-    void rejectsTwoHandedWeaponWithShieldAndSecondArmorSuit() {
+    void replacesWeaponAndShieldWithTwoHandedWeaponAndRejectsSecondArmorSuit() {
+        InventoryItem sword = addItem("longsword", "Weapon", null, false, 1);
         InventoryItem greatsword = addItem("greatsword", "Weapon", null, true, 1);
         InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
         InventoryItem chainMail = addItem("chain-mail", "Armor", "Heavy", false, 1);
         InventoryItem leatherArmor = addItem("leather-armor", "Armor", "Light", false, 1);
 
-        service.updateEquippedQuantity(1L, greatsword.getId(), 1);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquippedQuantity(1L, shield.getId(), 1));
-        service.updateEquippedQuantity(1L, greatsword.getId(), 0);
-        service.updateEquippedQuantity(1L, shield.getId(), 1);
-        service.updateEquippedQuantity(1L, chainMail.getId(), 1);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquippedQuantity(1L, leatherArmor.getId(), 1));
+        service.updateEquipped(1L, sword.getId(), true);
+        service.updateEquipped(1L, shield.getId(), true);
+        assertTrue(service.updateEquipped(1L, greatsword.getId(), true).equipped());
+        assertFalse(sword.isEquipped());
+        assertFalse(shield.isEquipped());
+        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, shield.getId(), true));
+        service.updateEquipped(1L, greatsword.getId(), false);
+        service.updateEquipped(1L, shield.getId(), true);
+        service.updateEquipped(1L, chainMail.getId(), true);
+        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, leatherArmor.getId(), true));
     }
 
     @Test
-    void loadsMissingRulesForExistingEquipmentAndReadsLegacyEquippedState() {
+    void replacesOnlyWeaponWhenEquippingOneHandedWeaponBesideShield() {
+        InventoryItem sword = addItem("longsword", "Weapon", null, false, 1);
+        InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
+        InventoryItem dagger = addItem("dagger", "Weapon", null, false, 1);
+
+        service.updateEquipped(1L, sword.getId(), true);
+        service.updateEquipped(1L, shield.getId(), true);
+        assertTrue(service.updateEquipped(1L, dagger.getId(), true).equipped());
+        assertFalse(sword.isEquipped());
+        assertTrue(shield.isEquipped());
+    }
+
+    @Test
+    void loadsMissingRulesForExistingEquipment() {
         InventoryItem greatsword = addItem("greatsword", "Weapon", null, null, 1);
         when(catalog.findEquipmentByIndex("greatsword")).thenReturn(
                 new EquipmentDetail("greatsword", "Greatsword", "Weapon", null, true, null, null));
-        ReflectionTestUtils.setField(greatsword, "equippedQuantity", null);
         ReflectionTestUtils.setField(greatsword, "equipped", true);
 
-        assertEquals(1, greatsword.getEquippedQuantity());
         assertTrue(service.updateEquipped(1L, greatsword.getId(), true).equipped());
-        service.updateEquippedQuantity(1L, greatsword.getId(), 0);
+        service.updateEquipped(1L, greatsword.getId(), false);
         verify(catalog).findEquipmentByIndex("greatsword");
     }
 
