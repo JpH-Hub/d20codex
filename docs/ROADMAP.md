@@ -7,8 +7,9 @@
 | SPEC-02 | Integração com a API pública de D&D | CONCLUÍDA |
 | SPEC-03 | Gerenciamento de inventário | CONCLUÍDA |
 | SPEC-04 | Exportação de fichas em JSON | CONCLUÍDA |
-| SPEC-05 | Mini app em Angular moderno para o PDI | EM REVISÃO |
+| SPEC-05 | Mini app em Angular moderno para o PDI | CONCLUÍDA |
 | SPEC-06 | Regras de uso de equipamentos | CONCLUÍDA |
+| SPEC-07 | Interface de inventário, equipamento e exportação | APROVADA |
 
 Status possíveis: PENDENTE, EM REVISÃO, APROVADA, EM IMPLEMENTAÇÃO e CONCLUÍDA.
 

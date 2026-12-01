@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-05.
-- **Status:** EM REVISÃO.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -50,7 +50,10 @@ Construir, em um repositório separado para front-end e BFF, um mini app que lis
 - O Angular consome apenas endpoints do BFF. O BFF chama a API Spring, sem acesso direto ao banco e sem duplicar regras de negócio.
 - Definir os contratos e o tratamento de respostas e falhas entre Angular, BFF e Spring antes da implementação.
 - Não alterar o contrato de erros aprovado na SPEC-01.
-- Definir versões de Angular e Node, estrutura mínima do repositório e modo de servir os dois processos antes da implementação; dependências serão adicionadas somente após aprovação do plano de implementação.
+- Usar Angular 22, Node 24 e npm no repositório `d20codex-web`. O Angular roda na porta 4200, o BFF na 3000 e o Spring na 8080 em desenvolvimento.
+- O Angular encaminha `/api` ao BFF por proxy de desenvolvimento. O BFF repassa as rotas necessárias ao Spring, preservando método, corpo, status e erros; não acessa o PostgreSQL nem implementa regras de D&D.
+- A SPEC-05 usa `GET /api/characters`, `POST /api/characters` e `GET /api/dnd/equipment`. O BFF lê a URL do Spring de variável de ambiente; o navegador não conhece essa URL.
+- Manter `frontend/` e `bff/` no repositório separado. Usar apenas dependências necessárias ao Angular; o BFF pode usar as APIs HTTP nativas do Node.
 
 ## 8. Regras de negócio
 
@@ -60,13 +63,13 @@ Construir, em um repositório separado para front-end e BFF, um mini app que lis
 
 ## 9. Critérios de aceite
 
-- [ ] A lista renderiza zero ou mais personagens vindos da API.
-- [ ] O formulário valida campos obrigatórios e limites antes do envio.
-- [ ] Criar um personagem válido o mostra na lista; falhas preservam o formulário e exibem erro.
-- [ ] A consulta de referência passa pelo BFF e pelo Spring, sem chamada direta do navegador à API pública.
-- [ ] É possível explicar o fluxo componente → service do front → BFF Node → Spring → resposta → renderização.
-- [ ] Há testes focados nos comportamentos do front e o build passa.
-- [ ] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
+- [x] A lista renderiza zero ou mais personagens vindos da API.
+- [x] O formulário valida campos obrigatórios e limites antes do envio.
+- [x] Criar um personagem válido o mostra na lista; falhas preservam o formulário e exibem erro.
+- [x] A consulta de referência passa pelo BFF e pelo Spring, sem chamada direta do navegador à API pública.
+- [x] É possível explicar o fluxo componente → service do front → BFF Node → Spring → resposta → renderização.
+- [x] Há testes focados nos comportamentos do front e o build passa.
+- [x] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
 
 ## 10. Estratégia de testes
 
@@ -76,9 +79,9 @@ Construir, em um repositório separado para front-end e BFF, um mini app que lis
 
 ## 11. Decisões pendentes
 
-1. Confirmar esta SPEC e qual catálogo da SPEC-02 será mostrado na tela de referência.
-2. Definir versões de Angular e Node, contratos do BFF, estrutura mínima do projeto e forma de servir front e BFF em desenvolvimento e na entrega acadêmica.
-3. Aprovar o plano de implementação e as dependências necessárias antes de escrever código.
+1. O catálogo escolhido para a tela de referência é o de equipamentos. A SPEC-07 acrescentará o uso de itens no inventário e o download da ficha.
+2. Versões, portas, estrutura e contrato mínimo do BFF estão definidos na seção 7 e aprovados pelo responsável.
+3. O plano de implementação e as dependências necessárias do Angular foram aprovados pelo responsável.
 
 ## 12. Histórico de alterações
 
@@ -87,3 +90,8 @@ Construir, em um repositório separado para front-end e BFF, um mini app que lis
 | 2026-11-29 | Estrutura inicial criada. |
 | 2026-11-30 | Escopo de mini app em Angular moderno proposto para revisão, alinhado ao PDI e ao fluxo de referência da Ubots. |
 | 2026-11-30 | Separação do front e BFF em `d20codex-web` e fluxo Angular → BFF → Spring registrados conforme decisão do responsável pelo projeto; SPEC permanece em revisão. |
+| 2026-12-01 | Plano técnico proposto com Angular 22, Node 24, proxy local e catálogo de equipamentos. O responsável solicitou testar também inventário e exportação, detalhados na SPEC-07. |
+| 2026-12-01 | Plano de implementação aprovado pelo responsável. |
+| 2026-12-01 | Angular e BFF implementados em branch local do repositório web; build, testes e fluxo HTTP com Spring e PostgreSQL validados. Aguardando revisão do responsável antes de concluir a SPEC. |
+| 2026-12-01 | Implementação aprovada pelo responsável; SPEC concluída. |
+| 2026-12-01 | Organização do Angular ajustada após revisão: componentes de lista, formulário e catálogo separados de services e models; arquivos do BFF simplificados para `.js`. |
