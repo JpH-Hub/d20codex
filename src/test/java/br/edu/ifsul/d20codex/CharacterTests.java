@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -95,6 +96,22 @@ class CharacterTests {
         mvc.perform(put("/api/characters/9").contentType(MediaType.APPLICATION_JSON).content(VALID_JSON))
                 .andExpect(status().isNotFound());
         mvc.perform(delete("/api/characters/9")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsTextLongerThanDatabaseColumnsBeforeSaving() throws Exception {
+        String longText = "x".repeat(256);
+        String invalid = VALID_JSON.replace("Aria", longText).replace("Elf", longText)
+                .replace("Wizard", longText);
+
+        mvc.perform(post("/api/characters").contentType(MediaType.APPLICATION_JSON).content(invalid))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.name").value("must have at most 255 characters"))
+                .andExpect(jsonPath("$.fieldErrors.race").exists())
+                .andExpect(jsonPath("$.fieldErrors.characterClass").exists());
+        mvc.perform(put("/api/characters/1").contentType(MediaType.APPLICATION_JSON).content(invalid))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
     }
 
     @Test
