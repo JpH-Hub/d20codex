@@ -22,23 +22,41 @@ Para iniciar um PostgreSQL local com Docker Compose, copie `.env.example` para `
 
 A configuração padrão usa `jdbc:postgresql://localhost:5432/d20codex` e usuário `postgres`. Se necessário, ajuste `DB_URL` e `DB_USER`. O `ddl-auto=update` facilita o desenvolvimento local e deve ser revisto antes de usar dados importantes.
 
-## Executar
+## Start on another machine
 
-Com Java 21 instalado, no Windows execute `gradlew.bat bootRun`; no Linux/macOS, `./gradlew bootRun`. O Gradle Wrapper baixa a versão do Gradle exigida pelo projeto.
+Install a **Java 21 JDK**, **Git**, and **Docker with Compose** first. Start Docker Desktop on Windows or the Docker service on Ubuntu. The Gradle Wrapper is included; a separate Gradle installation is not required. The catalog endpoints also need internet access to the public D&D API.
 
-### Testar API e PostgreSQL pelo terminal (Windows)
+Clone the repository and create a local `.env` file from `.env.example`. Set a development password in `.env` and use the **same password** as `DB_PASSWORD` when starting Spring. Never commit `.env`.
 
-Com o Docker Desktop aberto, execute na raiz do projeto:
+### Windows (PowerShell)
 
 ```powershell
+git clone https://github.com/JpH-Hub/d20codex.git
+cd d20codex
+Copy-Item .env.example .env
+# Edit DB_PASSWORD in .env before continuing.
 docker compose up -d
 $env:DB_PASSWORD = (Get-Content .env -Raw | ConvertFrom-StringData).DB_PASSWORD
 .\gradlew.bat bootRun
 ```
 
-Em outro terminal PowerShell, execute `./scripts/smoke-test.ps1`. O script consulta a API pública de D&D, testa os endpoints de personagens e inventário, verifica os relacionamentos diretamente no PostgreSQL e remove os registros de teste ao terminar. A aplicação precisa estar acessível em `http://localhost:8080` e o Docker Compose deve estar ativo.
+### Ubuntu (Bash)
 
-Para baixar a ficha de um personagem existente, execute `Invoke-WebRequest http://localhost:8080/api/characters/1/export -OutFile character-1.json`, substituindo `1` pelo ID desejado. O arquivo contém os dados do personagem e seu inventário salvo.
+```bash
+git clone https://github.com/JpH-Hub/d20codex.git
+cd d20codex
+cp .env.example .env
+# Edit DB_PASSWORD in .env before continuing.
+docker compose up -d
+set -a
+. ./.env
+set +a
+bash ./gradlew bootRun
+```
+
+Wait for Spring to start on `http://localhost:8080`, then open `http://localhost:8080/api/characters` in a browser or API client. An empty `[]` is a successful response on a new database. Keep this terminal running while making requests. Use [the complete cURL request guide](docs/API_CURL_GUIDE.md) for the presentation. On Windows, `./scripts/smoke-test.ps1` checks the HTTP routes and PostgreSQL and removes its test characters afterward.
+
+The Docker volume preserves database rows between restarts, so newly created IDs are **not guaranteed to start at 1**. To stop the application, press Ctrl+C in its terminal. To stop PostgreSQL without deleting its data, run `docker compose down`.
 
 Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. `quantity` continua sendo o total possuído; uma única unidade de cada item pode ficar em uso. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
 
