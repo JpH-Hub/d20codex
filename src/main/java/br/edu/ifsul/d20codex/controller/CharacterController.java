@@ -3,6 +3,9 @@ package br.edu.ifsul.d20codex.controller;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,8 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import br.edu.ifsul.d20codex.dto.CharacterExportResponse;
 import br.edu.ifsul.d20codex.dto.CharacterRequest;
 import br.edu.ifsul.d20codex.dto.CharacterResponse;
+import br.edu.ifsul.d20codex.service.CharacterExportService;
 import br.edu.ifsul.d20codex.service.CharacterService;
 import jakarta.validation.Valid;
 
@@ -23,9 +28,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/characters")
 public class CharacterController {
     private final CharacterService service;
+    private final CharacterExportService exportService;
 
-    public CharacterController(CharacterService service) {
+    public CharacterController(CharacterService service, CharacterExportService exportService) {
         this.service = service;
+        this.exportService = exportService;
     }
 
     @PostMapping
@@ -44,6 +51,15 @@ public class CharacterController {
     @GetMapping("/{id}")
     public CharacterResponse findCharacterById(@PathVariable Long id) {
         return service.findCharacterById(id);
+    }
+
+    @GetMapping("/{id}/export")
+    public ResponseEntity<CharacterExportResponse> exportCharacter(@PathVariable Long id) {
+        String filename = "character-" + id + ".json";
+        String contentDisposition = ContentDisposition.attachment().filename(filename).build().toString();
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+                .body(exportService.exportCharacter(id));
     }
 
     @PutMapping("/{id}")

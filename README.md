@@ -26,4 +26,18 @@ A configuração padrão usa `jdbc:postgresql://localhost:5432/d20codex` e usuá
 
 Com Java 21 instalado, no Windows execute `gradlew.bat bootRun`; no Linux/macOS, `./gradlew bootRun`. O Gradle Wrapper baixa a versão do Gradle exigida pelo projeto.
 
+### Testar API e PostgreSQL pelo terminal (Windows)
+
+Com o Docker Desktop aberto, execute na raiz do projeto:
+
+```powershell
+docker compose up -d
+$env:DB_PASSWORD = (Get-Content .env -Raw | ConvertFrom-StringData).DB_PASSWORD
+.\gradlew.bat bootRun
+```
+
+Em outro terminal PowerShell, execute `./scripts/smoke-test.ps1`. O script consulta a API pública de D&D, testa os endpoints de personagens e inventário, verifica os relacionamentos diretamente no PostgreSQL e remove os registros de teste ao terminar. A aplicação precisa estar acessível em `http://localhost:8080` e o Docker Compose deve estar ativo.
+
+Para baixar a ficha de um personagem existente, execute `Invoke-WebRequest http://localhost:8080/api/characters/1/export -OutFile character-1.json`, substituindo `1` pelo ID desejado. O arquivo contém os dados do personagem e seu inventário salvo.
+
 O workflow em `.github/workflows/ci.yml` executa `gradlew build` em pushes e pull requests. Não há deploy automático.

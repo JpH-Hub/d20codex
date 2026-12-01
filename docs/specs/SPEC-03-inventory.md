@@ -110,4 +110,5 @@ Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `cat
 | 2026-11-29 | Modelo, operações e regras de inventário propostos para revisão. |
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões da seção 11 serão fechadas antes da implementação. |
 | 2026-12-01 | Plano aprovado, com remoção de `weight` e `description` do equipamento persistido por decisão do responsável pelo projeto; implementação iniciada. |
-| 2026-12-01 | Implementação aprovada pelo responsável pelo projeto; SPEC-03 marcada como CONCLUÍDA. Build e testes automatizados passaram. A concorrência e os relacionamentos JPA ainda não foram testados com PostgreSQL real neste ambiente. |
+| 2026-12-01 | Implementação aprovada pelo responsável pelo projeto; SPEC-03 marcada como CONCLUÍDA. Build e testes automatizados passaram. |
+| 2026-12-01 | Teste de ponta a ponta com Docker e PostgreSQL 17.12 confirmou os relacionamentos JPA, o inventário compartilhado, a exclusão e a limpeza dos dados de teste. A concorrência simultânea ainda não foi testada com PostgreSQL real. |
