@@ -22,11 +22,11 @@ Para iniciar um PostgreSQL local com Docker Compose, copie `.env.example` para `
 
 A configuração padrão usa `jdbc:postgresql://localhost:5432/d20codex` e usuário `postgres`. Se necessário, ajuste `DB_URL` e `DB_USER`. O `ddl-auto=update` facilita o desenvolvimento local e deve ser revisto antes de usar dados importantes.
 
-## Start on another machine
+## Iniciar em outra máquina
 
-Install a **Java 21 JDK**, **Git**, and **Docker with Compose** first. Start Docker Desktop on Windows or the Docker service on Ubuntu. The Gradle Wrapper is included; a separate Gradle installation is not required. The catalog endpoints also need internet access to the public D&D API.
+Instale antes o **JDK 21**, o **Git** e o **Docker com Compose**. Inicie o Docker Desktop no Windows ou o serviço do Docker no Ubuntu. O Gradle Wrapper já está no projeto; não é preciso instalar o Gradle separadamente. As rotas do catálogo também precisam de acesso à internet para consultar a API pública de D&D.
 
-Clone the repository and create a local `.env` file from `.env.example`. Set a development password in `.env` and use the **same password** as `DB_PASSWORD` when starting Spring. Never commit `.env`.
+Clone o repositório e crie o arquivo local `.env` a partir de `.env.example`. Defina uma senha de desenvolvimento no `.env` e use a **mesma senha** em `DB_PASSWORD` ao iniciar o Spring. Não inclua o `.env` em commits.
 
 ### Windows (PowerShell)
 
@@ -34,7 +34,7 @@ Clone the repository and create a local `.env` file from `.env.example`. Set a d
 git clone https://github.com/JpH-Hub/d20codex.git
 cd d20codex
 Copy-Item .env.example .env
-# Edit DB_PASSWORD in .env before continuing.
+# Edite DB_PASSWORD no arquivo .env antes de continuar.
 docker compose up -d
 $env:DB_PASSWORD = (Get-Content .env -Raw | ConvertFrom-StringData).DB_PASSWORD
 .\gradlew.bat bootRun
@@ -46,7 +46,7 @@ $env:DB_PASSWORD = (Get-Content .env -Raw | ConvertFrom-StringData).DB_PASSWORD
 git clone https://github.com/JpH-Hub/d20codex.git
 cd d20codex
 cp .env.example .env
-# Edit DB_PASSWORD in .env before continuing.
+# Edite DB_PASSWORD no arquivo .env antes de continuar.
 docker compose up -d
 set -a
 . ./.env
@@ -54,9 +54,9 @@ set +a
 bash ./gradlew bootRun
 ```
 
-Wait for Spring to start on `http://localhost:8080`, then open `http://localhost:8080/api/characters` in a browser or API client. An empty `[]` is a successful response on a new database. Keep this terminal running while making requests. Use [the complete cURL request guide](docs/API_CURL_GUIDE.md) for the presentation. On Windows, `./scripts/smoke-test.ps1` checks the HTTP routes and PostgreSQL and removes its test characters afterward.
+Aguarde o Spring iniciar em `http://localhost:8080` e abra `http://localhost:8080/api/characters` no navegador ou em um cliente de API. Em um banco novo, a resposta `[]` significa que a aplicação está funcionando e ainda não há personagens. Mantenha esse terminal aberto enquanto testa as requisições. Use o [guia completo de comandos cURL](docs/API_CURL_GUIDE.md) na apresentação. No Windows, `./scripts/smoke-test.ps1` verifica as rotas HTTP e o PostgreSQL e remove os personagens de teste ao terminar.
 
-The Docker volume preserves database rows between restarts, so newly created IDs are **not guaranteed to start at 1**. To stop the application, press Ctrl+C in its terminal. To stop PostgreSQL without deleting its data, run `docker compose down`.
+O volume do Docker preserva os registros do banco entre reinicializações; por isso, os novos IDs **não começam necessariamente em 1**. Para parar a aplicação, pressione Ctrl+C no terminal dela. Para parar o PostgreSQL sem apagar os dados, execute `docker compose down`.
 
 Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. `quantity` continua sendo o total possuído; uma única unidade de cada item pode ficar em uso. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
 

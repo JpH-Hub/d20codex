@@ -1,88 +1,88 @@
-# API requests for the presentation
+# Requisições da API para a apresentação
 
-The commands below contain the complete URL, method, headers and body. Copy one `curl` command into Postman's import field, or copy its method, URL and JSON body into Bruno. The default address on a newly started machine is `http://localhost:8080`. If you intentionally start the API on port 8081, replace `8080` with `8081` in each command.
+Os comandos abaixo já contêm URL completa, método, cabeçalhos e corpo. Copie um comando `curl` para a importação do Postman. No Bruno, copie o método, a URL e o corpo JSON do comando. Em outra máquina, a API inicia por padrão em `http://localhost:8080`. Se você a iniciar na porta 8081, troque `8080` por `8081` nos comandos.
 
-**IDs are examples, not guarantees.** In the commands below, character `1` owns inventory items `1` (longsword), `2` (shield) and `3` (greatsword). After each `POST`, read the top-level `id` in the response and replace the corresponding number in the later URLs. The nested `equipment.id` identifies the shared equipment record; it is **not** the `{itemId}` used by inventory routes. Even after deleting rows, PostgreSQL may assign a higher ID to the next row.
+**Os IDs são exemplos.** Nos comandos abaixo, o personagem `1` possui os itens de inventário `1` (longsword), `2` (shield) e `3` (greatsword). Após cada `POST`, copie o `id` que aparece no nível principal da resposta e substitua o número correspondente nas URLs seguintes. O `equipment.id` dentro do objeto `equipment` identifica o equipamento compartilhado; ele **não** é o `{itemId}` das rotas de inventário. O PostgreSQL pode gerar IDs maiores mesmo depois de excluir registros.
 
-## Short presentation flow
+## Fluxo rápido para a apresentação
 
-Run these in order. The catalog request is optional if time is short. The API needs the PostgreSQL container and the Spring application running first; see [README.md](../README.md#start-on-another-machine).
+Execute na ordem. A consulta ao catálogo é opcional se o tempo estiver curto. Antes, inicie o PostgreSQL e a aplicação Spring conforme o [README](../README.md#iniciar-em-outra-máquina).
 
-### 1. Find an equipment index (optional)
+### 1. Consultar o índice de um equipamento (opcional)
 
-The `index` returned by the catalog is the `externalId` used to add the item.
+O `index` retornado pelo catálogo é o `externalId` usado para adicionar o item.
 
 ```bash
 curl --request GET --url 'http://localhost:8080/api/dnd/equipment?name=longsword'
 ```
 
-### 2. Create a character
+### 2. Criar um personagem
 
-Expected: `201`. Copy the response's top-level `id`. Replace `1` in all later character URLs if it differs.
+Esperado: `201`. Copie o `id` no nível principal da resposta. Se ele não for `1`, substitua `1` nas próximas URLs do personagem.
 
 ```bash
-curl --request POST --url 'http://localhost:8080/api/characters' --header 'Content-Type: application/json' --data-raw '{"name":"Presentation Hero","race":"Elf","characterClass":"Fighter","level":1,"strength":16,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":11,"charisma":10}'
+curl --request POST --url 'http://localhost:8080/api/characters' --header 'Content-Type: application/json' --data-raw '{"name":"Herói da Apresentação","race":"Elf","characterClass":"Fighter","level":1,"strength":16,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":11,"charisma":10}'
 ```
 
-### 3. Add a longsword
+### 3. Adicionar uma longsword
 
-Expected: `201` when this item is new to the character. Copy the response's top-level `id` as the longsword inventory item ID. Replace item `1` below if needed.
+Esperado: `201` quando o item ainda não pertence ao personagem. Copie o `id` principal da resposta: ele é o ID do item de inventário da longsword. Substitua o item `1` abaixo se necessário.
 
 ```bash
 curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword","quantity":1}'
 ```
 
-### 4. Equip the longsword
+### 4. Equipar a longsword
 
-Expected: `200`, `equipped: true`.
+Esperado: `200` e `equipped: true`.
 
 ```bash
 curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/1/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":true}'
 ```
 
-### 5. Add a shield
+### 5. Adicionar um shield
 
-Copy the response's top-level `id` as the shield inventory item ID. Replace item `2` below if needed.
+Copie o `id` principal da resposta como ID do item de inventário do shield. Substitua o item `2` abaixo se necessário.
 
 ```bash
 curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"shield","quantity":1}'
 ```
 
-### 6. Equip the shield
+### 6. Equipar o shield
 
-Expected: `200`. The longsword and shield now occupy both hands.
+Esperado: `200`. A longsword e o shield agora ocupam as duas mãos.
 
 ```bash
 curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/2/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":true}'
 ```
 
-### 7. Add a greatsword
+### 7. Adicionar uma greatsword
 
-Copy the response's top-level `id` as the greatsword inventory item ID. Replace item `3` below if needed.
+Copie o `id` principal da resposta como ID do item de inventário da greatsword. Substitua o item `3` abaixo se necessário.
 
 ```bash
 curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"greatsword","quantity":1}'
 ```
 
-### 8. Equip the greatsword and show automatic swapping
+### 8. Equipar a greatsword e mostrar a troca automática
 
-Expected: `200`. A greatsword uses two hands, so the API unequips the longsword and shield in the same transaction.
+Esperado: `200`. A greatsword ocupa duas mãos; por isso, a API desequipa a longsword e o shield na mesma transação.
 
 ```bash
 curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/3/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":true}'
 ```
 
-### 9. Check the inventory
+### 9. Conferir o inventário
 
-Expected: longsword `equipped: false`, shield `equipped: false`, greatsword `equipped: true`.
+Esperado: longsword com `equipped: false`, shield com `equipped: false` e greatsword com `equipped: true`.
 
 ```bash
 curl --request GET --url 'http://localhost:8080/api/characters/1/inventory-items'
 ```
 
-### 10. Export the character
+### 10. Exportar o personagem
 
-Expected: `200`, a JSON body with the character and its inventory, and `Content-Disposition: attachment; filename="character-1.json"`. An API client may display the JSON without saving a file automatically. To save it from a terminal, use the second command (replace both `1`s if necessary).
+Esperado: `200`, um JSON com o personagem e o inventário, além do cabeçalho `Content-Disposition: attachment; filename="character-1.json"`. O Bruno ou Postman pode apenas exibir o JSON, sem salvar um arquivo automaticamente. Para salvar pelo terminal, use o segundo comando e substitua os dois números `1` se necessário.
 
 ```bash
 curl --request GET --url 'http://localhost:8080/api/characters/1/export'
@@ -92,11 +92,11 @@ curl --request GET --url 'http://localhost:8080/api/characters/1/export'
 curl --request GET --url 'http://localhost:8080/api/characters/1/export' --output character-1.json
 ```
 
-## Remaining routes
+## Demais rotas
 
-These complete the API reference. Change character and inventory item IDs to values actually returned by your requests.
+As requisições abaixo completam a lista de rotas. Troque os IDs do personagem e dos itens pelos valores retornados nas suas requisições.
 
-### Catalog
+### Catálogo
 
 ```bash
 curl --request GET --url 'http://localhost:8080/api/dnd/races'
@@ -126,7 +126,7 @@ curl --request GET --url 'http://localhost:8080/api/dnd/equipment?name=longsword
 curl --request GET --url 'http://localhost:8080/api/dnd/equipment/longsword'
 ```
 
-### Characters
+### Personagens
 
 ```bash
 curl --request GET --url 'http://localhost:8080/api/characters'
@@ -136,42 +136,42 @@ curl --request GET --url 'http://localhost:8080/api/characters'
 curl --request GET --url 'http://localhost:8080/api/characters/1'
 ```
 
-The update replaces all editable character fields, so send the complete body:
+A atualização substitui todos os campos editáveis do personagem; por isso, envie o corpo completo:
 
 ```bash
-curl --request PUT --url 'http://localhost:8080/api/characters/1' --header 'Content-Type: application/json' --data-raw '{"name":"Presentation Hero Updated","race":"Elf","characterClass":"Fighter","level":2,"strength":16,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":11,"charisma":10}'
+curl --request PUT --url 'http://localhost:8080/api/characters/1' --header 'Content-Type: application/json' --data-raw '{"name":"Herói Atualizado","race":"Elf","characterClass":"Fighter","level":2,"strength":16,"dexterity":12,"constitution":14,"intelligence":10,"wisdom":11,"charisma":10}'
 ```
 
-Delete the character only after finishing the inventory and export demonstration:
+Exclua o personagem somente depois de demonstrar o inventário e a exportação:
 
 ```bash
 curl --request DELETE --url 'http://localhost:8080/api/characters/1'
 ```
 
-### Inventory
+### Inventário
 
-Adding the same `externalId` again increases `quantity` on the existing inventory item and returns `200`:
+Adicionar novamente o mesmo `externalId` aumenta `quantity` no item de inventário existente e retorna `200`:
 
 ```bash
 curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword","quantity":2}'
 ```
 
-Set the owned quantity of inventory item `1`:
+Definir a quantidade possuída do item de inventário `1`:
 
 ```bash
 curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/1/quantity' --header 'Content-Type: application/json' --data-raw '{"quantity":2}'
 ```
 
-Unequip inventory item `3`:
+Desequipar o item de inventário `3`:
 
 ```bash
 curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/3/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":false}'
 ```
 
-Delete inventory item `1`:
+Excluir o item de inventário `1`:
 
 ```bash
 curl --request DELETE --url 'http://localhost:8080/api/characters/1/inventory-items/1'
 ```
 
-There is no `/equipped-quantity` route. `quantity` is the amount owned; `equipped` is a boolean state for one item type.
+A rota `/equipped-quantity` não existe. `quantity` é a quantidade possuída; `equipped` indica, com um valor booleano, se esse tipo de item está em uso.
