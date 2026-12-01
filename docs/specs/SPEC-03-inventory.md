@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-03.
-- **Status:** APROVADA.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -17,7 +17,7 @@ Associar equipamentos a personagens, gerenciar quantidades e estado de equipado 
 
 ## 4. Escopo
 
-- Persistir um registro local de equipamento com `id`, `externalId`, `name`, `category`, `weight` opcional e `description` opcional.
+- Persistir um registro local de equipamento com `id`, `externalId`, `name` e `category`. `weight` e `description` continuam disponíveis apenas na consulta da SPEC-02.
 - Persistir `InventoryItem` com `id`, personagem, equipamento, `quantity` e `equipped`.
 - Listar, adicionar, alterar quantidade, equipar ou desequipar e remover itens do inventário de um personagem.
 - Excluir itens do inventário quando o personagem for excluído, preservando equipamentos compartilhados.
@@ -45,7 +45,7 @@ Um personagem tem zero ou mais `InventoryItem`. Cada item liga exatamente um per
 | Definir estado equipado | `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` | `equipped` | `200 OK`, item atualizado |
 | Remover item | `DELETE /api/characters/{characterId}/inventory-items/{itemId}` | Nenhuma | `204 No Content` |
 
-Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `category`, `weight`, `description`), `quantity` e `equipped`. A listagem usa a mesma representação. A criação de item novo retorna `Location` para o recurso, caso uma rota de consulta individual seja aprovada.
+Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `category`), `quantity` e `equipped`. A listagem usa a mesma representação. A criação de item novo retorna o item no corpo, sem `Location` nesta etapa.
 
 ### 6.3 Falhas
 
@@ -75,16 +75,16 @@ Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `cat
 
 ## 9. Critérios de aceite
 
-- [ ] É possível listar o inventário de um personagem, inclusive vazio.
-- [ ] Adicionar equipamento válido cria um item com quantidade positiva e `equipped = false`.
-- [ ] Adicionar novamente o mesmo equipamento incrementa a quantidade sem duplicar o item.
-- [ ] É possível substituir quantidade, equipar, desequipar e remover um item.
-- [ ] Quantidade zero ou negativa e campos obrigatórios ausentes retornam `400`.
-- [ ] Personagem/item inexistente ou item de outro personagem retorna `404`.
-- [ ] O mesmo equipamento pode constar em inventários diferentes sem duplicar seu registro local.
-- [ ] Excluir personagem remove seus itens, preservando o equipamento e inventários de outros personagens.
-- [ ] Testes cobrem as regras e o build passa com Java 21.
-- [ ] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
+- [x] É possível listar o inventário de um personagem, inclusive vazio.
+- [x] Adicionar equipamento válido cria um item com quantidade positiva e `equipped = false`.
+- [x] Adicionar novamente o mesmo equipamento incrementa a quantidade sem duplicar o item.
+- [x] É possível substituir quantidade, equipar, desequipar e remover um item.
+- [x] Quantidade zero ou negativa e campos obrigatórios ausentes retornam `400`.
+- [x] Personagem/item inexistente ou item de outro personagem retorna `404`.
+- [x] O mesmo equipamento pode constar em inventários diferentes sem duplicar seu registro local.
+- [x] Excluir personagem remove seus itens, preservando o equipamento e inventários de outros personagens.
+- [x] Testes cobrem as regras e o build passa com Java 21.
+- [x] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
 
 ## 10. Estratégia de testes
 
@@ -94,13 +94,13 @@ Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `cat
 - Testar adições simultâneas conforme a estratégia de concorrência aprovada.
 - Executar testes automatizados sem depender da disponibilidade da API externa.
 
-## 11. Decisões pendentes
+## 11. Decisões registradas
 
-1. Confirmar rotas, status e DTOs da seção 6, inclusive se haverá consulta individual de item para sustentar o cabeçalho `Location`.
-2. Confirmar que `externalId` é o `index` da API 2014 e definir como representar categoria, descrição e peso ausentes ou variáveis conforme a SPEC-02.
-3. Escolher a estratégia para adições simultâneas e conflito de unicidade.
-4. Confirmar que equipamentos locais permanecem após exclusão do último item que os referencia.
-5. Aprovar esta especificação antes de implementar inventário.
+1. Usar as cinco rotas da seção 6.2. Não adicionar consulta individual nem cabeçalho `Location` nesta etapa.
+2. `externalId` é o `index` da API 2014. Persistir apenas `name` e `category` junto dele; não persistir `weight` ou `description`. Quando a origem não informar categoria, guardar `null`.
+3. Serializar adições ao mesmo personagem por bloqueio pessimista. Restrições de unicidade no banco evitam duplicação; conflitos entre personagens na criação simultânea do mesmo equipamento retornam `409`.
+4. Equipamentos locais permanecem após exclusão do último item que os referencia.
+5. O plano e a implementação foram aprovados pelo responsável pelo projeto.
 
 ## 12. Histórico de alterações
 
@@ -109,3 +109,5 @@ Cada resposta de item inclui `id`, `equipment` (`id`, `externalId`, `name`, `cat
 | 2026-11-29 | Estrutura inicial criada. |
 | 2026-11-29 | Modelo, operações e regras de inventário propostos para revisão. |
 | 2026-11-29 | Especificação aprovada pelo responsável pelo projeto; decisões da seção 11 serão fechadas antes da implementação. |
+| 2026-12-01 | Plano aprovado, com remoção de `weight` e `description` do equipamento persistido por decisão do responsável pelo projeto; implementação iniciada. |
+| 2026-12-01 | Implementação aprovada pelo responsável pelo projeto; SPEC-03 marcada como CONCLUÍDA. Build e testes automatizados passaram. A concorrência e os relacionamentos JPA ainda não foram testados com PostgreSQL real neste ambiente. |

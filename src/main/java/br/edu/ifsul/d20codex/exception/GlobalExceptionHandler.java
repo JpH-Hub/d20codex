@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -25,6 +26,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidDndCatalogRequestException.class)
     public ResponseEntity<ErrorResponse> handleInvalidReference(InvalidDndCatalogRequestException exception) {
         return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidInventoryRequestException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidInventory(InvalidInventoryRequestException exception) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("Data conflict; retry the request"));
     }
 
     @ExceptionHandler(ExternalIntegrationException.class)

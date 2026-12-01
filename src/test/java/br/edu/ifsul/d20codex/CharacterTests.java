@@ -34,6 +34,7 @@ import br.edu.ifsul.d20codex.exception.GlobalExceptionHandler;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
 import br.edu.ifsul.d20codex.repository.CharacterRepository;
+import br.edu.ifsul.d20codex.repository.InventoryItemRepository;
 import br.edu.ifsul.d20codex.service.CharacterService;
 
 class CharacterTests {
@@ -102,7 +103,7 @@ class CharacterTests {
         ReflectionTestUtils.setField(character, "id", 7L);
         Instant createdAt = character.getCreatedAt();
         when(repository.findById(7L)).thenReturn(Optional.of(character));
-        CharacterService actualService = new CharacterService(repository);
+        CharacterService actualService = new CharacterService(repository, mock(InventoryItemRepository.class));
         CharacterRequest request = new CharacterRequest("Aria", "Elf", "Wizard", 20, 20, 20, 20, 20, 20, 20);
 
         CharacterResponse updated = actualService.updateCharacter(7L, request);
@@ -116,7 +117,8 @@ class CharacterTests {
     @Test
     void createsListsAndDeletesThroughRepository() {
         CharacterRepository repository = mock(CharacterRepository.class);
-        CharacterService actualService = new CharacterService(repository);
+        InventoryItemRepository inventoryItemRepository = mock(InventoryItemRepository.class);
+        CharacterService actualService = new CharacterService(repository, inventoryItemRepository);
         CharacterRequest request = new CharacterRequest("Aria", "Elf", "Wizard", 1, 1, 1, 1, 1, 1, 1);
         when(repository.save(any())).thenAnswer(invocation -> {
             Character character = invocation.getArgument(0);
@@ -131,6 +133,7 @@ class CharacterTests {
         assertEquals(List.of(), actualService.findAllCharacters());
         when(repository.findById(7L)).thenReturn(Optional.of(new Character("Aria", "Elf", "Wizard", 1, 1, 1, 1, 1, 1, 1)));
         actualService.deleteCharacter(7L);
+        verify(inventoryItemRepository).deleteByCharacterId(7L);
         verify(repository).delete(any(Character.class));
         assertThrows(ResourceNotFoundException.class, () -> actualService.deleteCharacter(8L));
     }
