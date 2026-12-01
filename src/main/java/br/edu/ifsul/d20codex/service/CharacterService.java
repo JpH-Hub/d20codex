@@ -11,13 +11,16 @@ import br.edu.ifsul.d20codex.dto.CharacterResponse;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
 import br.edu.ifsul.d20codex.repository.CharacterRepository;
+import br.edu.ifsul.d20codex.repository.InventoryItemRepository;
 
 @Service
 public class CharacterService {
     private final CharacterRepository repository;
+    private final InventoryItemRepository inventoryItemRepository;
 
-    public CharacterService(CharacterRepository repository) {
+    public CharacterService(CharacterRepository repository, InventoryItemRepository inventoryItemRepository) {
         this.repository = repository;
+        this.inventoryItemRepository = inventoryItemRepository;
     }
 
     @Transactional
@@ -54,6 +57,7 @@ public class CharacterService {
     @Transactional
     public void deleteCharacter(Long id) {
         Character character = findCharacter(id);
+        inventoryItemRepository.deleteByCharacterId(id);
         repository.delete(character);
     }
 

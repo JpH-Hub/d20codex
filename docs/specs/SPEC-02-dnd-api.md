@@ -3,7 +3,7 @@
 ## 1. Identificação e status
 
 - **Etapa:** SPEC-02.
-- **Status:** EM IMPLEMENTAÇÃO.
+- **Status:** CONCLUÍDA.
 
 ## 2. Objetivo
 
@@ -74,12 +74,12 @@ As listas vazias são `[]`. Raça retorna `index`, `name`, `size`, `speed` e `la
 
 ## 9. Critérios de aceite
 
-- [ ] Os seis endpoints da seção 6.1 retornam DTOs próprios para respostas válidas da API 2014.
-- [ ] A pesquisa por nome e o filtro por categoria seguem o contrato aprovado, inclusive sem resultados.
-- [ ] Um `index` desconhecido retorna `404`; falha da origem retorna `502` sem vazar detalhes internos.
-- [ ] Os tempos limite impedem espera indefinida e há registro da falha de integração.
-- [ ] Testes usam respostas controladas, sem rede externa, e o build passa com Java 21.
-- [ ] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
+- [x] Os seis endpoints da seção 6.1 retornam DTOs próprios para respostas válidas da API 2014.
+- [x] A pesquisa por nome e o filtro por categoria seguem o contrato aprovado, inclusive sem resultados.
+- [x] Um `index` desconhecido retorna `404`; falha da origem retorna `502` sem vazar detalhes internos.
+- [x] Os tempos limite impedem espera indefinida e há registro da falha de integração.
+- [x] Testes usam respostas controladas, sem rede externa, e o build passa com Java 21.
+- [x] O responsável pelo projeto aprova a implementação antes de marcar a SPEC como CONCLUÍDA.
 
 ## 10. Estratégia de testes
 
@@ -94,8 +94,8 @@ As listas vazias são `[]`. Raça retorna `index`, `name`, `size`, `speed` e `la
 2. A pesquisa usa o catálogo ou o endpoint de categoria, seguido de filtro local por nome; não consulta cada equipamento individualmente.
 3. As respostas externas usam o inglês padrão da API, sem solicitar tradução.
 4. O cliente HTTP é `RestClient`, já disponível no projeto, com limite de conexão de 3 segundos e de leitura de 5 segundos; nenhuma dependência adicional foi aprovada ou adicionada.
-5. `desc` permanece uma lista de parágrafos em `description`. `weight` conserva o número original como decimal, sem conversão; para a SPEC-03, a unidade proposta é libra e a persistência de peso e descrição será confirmada naquela etapa.
-6. O plano de implementação foi aprovado pelo responsável pelo projeto em 2026-11-30. A conclusão da SPEC ainda depende de revisão e aprovação da implementação.
+5. `desc` permanece uma lista de parágrafos em `description`. `weight` conserva o número original como decimal, sem conversão. A SPEC-03 não persiste esses dois campos, conforme decisão posterior do responsável pelo projeto.
+6. O plano e a implementação foram aprovados pelo responsável pelo projeto; a SPEC-02 foi concluída em 2026-12-01.
 
 ## 12. Histórico de alterações
 
@@ -108,3 +108,4 @@ As listas vazias são `[]`. Raça retorna `index`, `name`, `size`, `speed` e `la
 | 2026-11-30 | Nomes das classes e métodos de catálogo refinados; prefixo das rotas locais alterado para `/api/dnd` após revisão do responsável pelo projeto. |
 | 2026-11-30 | Removido o método intermediário `findCatalog`; cada listagem declara explicitamente a rota externa que consulta. |
 | 2026-11-30 | `description` do equipamento alterada para lista de parágrafos conforme decisão do responsável pelo projeto; a conversão para persistência será decidida na SPEC-03. |
+| 2026-12-01 | Implementação aprovada pelo responsável pelo projeto, integrada à `main` no PR #7 e validada pela CI; SPEC-02 marcada como CONCLUÍDA. |
