@@ -36,6 +36,7 @@ import br.edu.ifsul.d20codex.model.Character;
 import br.edu.ifsul.d20codex.repository.CharacterRepository;
 import br.edu.ifsul.d20codex.repository.InventoryItemRepository;
 import br.edu.ifsul.d20codex.service.CharacterService;
+import br.edu.ifsul.d20codex.service.CharacterExportService;
 
 class CharacterTests {
     private static final String VALID_JSON = """
@@ -50,7 +51,7 @@ class CharacterTests {
         service = mock(CharacterService.class);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(new CharacterController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new CharacterController(service, mock(CharacterExportService.class)))
                 .setControllerAdvice(new GlobalExceptionHandler()).setValidator(validator).build();
     }
 

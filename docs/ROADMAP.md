@@ -6,7 +6,7 @@
 | SPEC-01 | Fundação técnica e CRUD de personagens | CONCLUÍDA |
 | SPEC-02 | Integração com a API pública de D&D | CONCLUÍDA |
 | SPEC-03 | Gerenciamento de inventário | CONCLUÍDA |
-| SPEC-04 | Exportação de fichas em JSON | PENDENTE |
+| SPEC-04 | Exportação de fichas em JSON | EM IMPLEMENTAÇÃO |
 | SPEC-05 | Mini app em Angular moderno para o PDI | EM REVISÃO |
 
 Status possíveis: PENDENTE, EM REVISÃO, APROVADA, EM IMPLEMENTAÇÃO e CONCLUÍDA.

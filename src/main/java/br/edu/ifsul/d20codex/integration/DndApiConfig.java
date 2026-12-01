@@ -8,11 +8,11 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class DndApiConfig {
     @Bean
-    RestClient dndRestClient(RestClient.Builder builder) {
+    RestClient dndRestClient() {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(3000);
         requestFactory.setReadTimeout(5000);
-        return builder.baseUrl("https://www.dnd5eapi.co/api/2014")
+        return RestClient.builder().baseUrl("https://www.dnd5eapi.co/api/2014")
                 .requestFactory(requestFactory).build();
     }
 }
