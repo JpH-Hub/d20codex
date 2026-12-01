@@ -27,7 +27,6 @@ public class InventoryItem {
     private int quantity;
     @Column(nullable = false)
     private boolean equipped;
-    private Integer equippedQuantity;
 
     protected InventoryItem() {}
 
@@ -36,22 +35,14 @@ public class InventoryItem {
         this.equipment = equipment;
         this.quantity = quantity;
         this.equipped = false;
-        this.equippedQuantity = 0;
     }
 
     public void addQuantity(int additionalQuantity) { this.quantity = Math.addExact(this.quantity, additionalQuantity); }
     public void setQuantity(int quantity) { this.quantity = quantity; }
-    public void setEquippedQuantity(int equippedQuantity) {
-        this.equippedQuantity = equippedQuantity;
-        this.equipped = equippedQuantity > 0;
-    }
+    public void setEquipped(boolean equipped) { this.equipped = equipped; }
     public Long getId() { return id; }
     public Character getCharacter() { return character; }
     public Equipment getEquipment() { return equipment; }
     public int getQuantity() { return quantity; }
-    public int getEquippedQuantity() {
-        // shortcut: legacy rows lack this column value; backfill if a migration tool is introduced.
-        return equippedQuantity == null ? (equipped ? 1 : 0) : equippedQuantity;
-    }
-    public boolean isEquipped() { return getEquippedQuantity() > 0; }
+    public boolean isEquipped() { return equipped; }
 }

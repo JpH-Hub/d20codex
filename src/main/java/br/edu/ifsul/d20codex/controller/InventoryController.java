@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import br.edu.ifsul.d20codex.dto.AddInventoryItemRequest;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
 import br.edu.ifsul.d20codex.dto.UpdateEquippedRequest;
-import br.edu.ifsul.d20codex.dto.UpdateEquippedQuantityRequest;
 import br.edu.ifsul.d20codex.dto.UpdateQuantityRequest;
 import br.edu.ifsul.d20codex.service.InventoryService;
 import jakarta.validation.Valid;
@@ -48,12 +47,6 @@ public class InventoryController {
     public InventoryItemResponse updateEquipped(@PathVariable Long characterId, @PathVariable Long itemId,
             @Valid @RequestBody UpdateEquippedRequest request) {
         return inventoryService.updateEquipped(characterId, itemId, request.equipped());
-    }
-
-    @PutMapping("/{itemId}/equipped-quantity")
-    public InventoryItemResponse updateEquippedQuantity(@PathVariable Long characterId, @PathVariable Long itemId,
-            @Valid @RequestBody UpdateEquippedQuantityRequest request) {
-        return inventoryService.updateEquippedQuantity(characterId, itemId, request.equippedQuantity());
     }
 
     @DeleteMapping("/{itemId}")
