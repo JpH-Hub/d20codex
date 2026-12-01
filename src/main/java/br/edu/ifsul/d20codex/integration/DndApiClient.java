@@ -117,5 +117,7 @@ public class DndApiClient {
             @JsonProperty("saving_throws") List<DndCatalogEntry> savingThrows) {}
     public record EquipmentResource(String index, String name,
             @JsonProperty("equipment_category") DndCatalogEntry equipmentCategory,
+            @JsonProperty("armor_category") String armorCategory,
+            List<DndCatalogEntry> properties,
             BigDecimal weight, List<String> desc) {}
 }

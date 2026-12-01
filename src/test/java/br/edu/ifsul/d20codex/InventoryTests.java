@@ -33,6 +33,7 @@ import br.edu.ifsul.d20codex.dto.EquipmentResponse;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
 import br.edu.ifsul.d20codex.exception.GlobalExceptionHandler;
 import br.edu.ifsul.d20codex.exception.InvalidInventoryRequestException;
+import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
 import br.edu.ifsul.d20codex.model.Equipment;
@@ -51,7 +52,7 @@ class InventoryTests {
         InventoryItemRepository items = mock(InventoryItemRepository.class);
         InventoryService service = new InventoryService(characters, equipmentRepository, items, mock(DndCatalogService.class));
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
-        Equipment equipment = new Equipment("longsword", "Longsword", "Weapon");
+        Equipment equipment = new Equipment("longsword", "Longsword", "Weapon", null, false);
         ReflectionTestUtils.setField(equipment, "id", 4L);
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
         when(equipmentRepository.findByExternalId("longsword")).thenReturn(Optional.of(equipment));
@@ -78,7 +79,8 @@ class InventoryTests {
         InventoryService service = new InventoryService(characters, equipmentRepository, items, catalog);
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
-        when(catalog.findEquipmentByIndex("rope")).thenReturn(new EquipmentDetail("rope", "Rope", "Adventuring Gear", null, null));
+        when(catalog.findEquipmentByIndex("rope")).thenReturn(new EquipmentDetail(
+                "rope", "Rope", "Adventuring Gear", null, false, null, null));
         when(equipmentRepository.saveAndFlush(any())).thenAnswer(invocation -> {
             Equipment equipment = invocation.getArgument(0);
             ReflectionTestUtils.setField(equipment, "id", 5L);
@@ -104,9 +106,11 @@ class InventoryTests {
         InventoryItemRepository items = mock(InventoryItemRepository.class);
         InventoryService service = new InventoryService(characters, mock(EquipmentRepository.class), items, mock(DndCatalogService.class));
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
-        Equipment equipment = new Equipment("rope", "Rope", null);
+        Equipment equipment = new Equipment("rope", "Rope", null, null, false);
         InventoryItem item = new InventoryItem(character, equipment, 1);
+        ReflectionTestUtils.setField(item, "id", 7L);
         when(characters.findById(1L)).thenReturn(Optional.of(character));
+        when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
         when(items.findByCharacterId(1L)).thenReturn(List.of(item));
         when(items.findByIdAndCharacterId(7L, 1L)).thenReturn(Optional.of(item));
 
@@ -126,7 +130,7 @@ class InventoryTests {
         InventoryItemRepository items = mock(InventoryItemRepository.class);
         InventoryService service = new InventoryService(characters, equipmentRepository, items, mock(DndCatalogService.class));
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
-        Equipment equipment = new Equipment("rope", "Rope", null);
+        Equipment equipment = new Equipment("rope", "Rope", null, null, false);
         ReflectionTestUtils.setField(equipment, "id", 5L);
         InventoryItem item = new InventoryItem(character, equipment, Integer.MAX_VALUE);
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
@@ -147,16 +151,28 @@ class InventoryTests {
                 .andExpect(status().isBadRequest());
         mvc.perform(put(base + "/7/equipped").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(put(base + "/7/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equippedQuantity\":-1}")).andExpect(status().isBadRequest());
         when(controllerService.findInventory(1L)).thenReturn(List.of());
         mvc.perform(get(base)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 1, false), true));
+                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 1, 0, false), true));
         mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.equipment.externalId").value("rope"));
         when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 2, false), false));
+                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 2, 0, false), false));
         mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.quantity").value(2));
+        when(controllerService.updateEquippedQuantity(1L, 7L, 2)).thenReturn(new InventoryItemResponse(7L,
+                new EquipmentResponse(5L, "rope", "Rope", null), 2, 2, true));
+        mvc.perform(put(base + "/7/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equippedQuantity\":2}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.equippedQuantity").value(2));
+        when(controllerService.updateEquippedQuantity(1L, 8L, 2))
+                .thenThrow(new InventoryConflictException("Equipment exceeds available hands"));
+        mvc.perform(put(base + "/8/equipped-quantity").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"equippedQuantity\":2}"))
+                .andExpect(status().isConflict());
         when(controllerService.findInventory(9L)).thenThrow(new ResourceNotFoundException("Character not found: 9"));
         mvc.perform(get("/api/characters/9/inventory-items")).andExpect(status().isNotFound());
         when(controllerService.addInventoryItem(org.mockito.Mockito.eq(10L), any()))

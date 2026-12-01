@@ -19,17 +19,27 @@ public class Equipment {
     @Column(nullable = false)
     private String name;
     private String category;
+    private String armorCategory;
+    private Boolean twoHanded;
 
     protected Equipment() {}
 
-    public Equipment(String externalId, String name, String category) {
+    public Equipment(String externalId, String name, String category, String armorCategory, Boolean twoHanded) {
         this.externalId = externalId;
         this.name = name;
         this.category = category;
+        updateRules(armorCategory, twoHanded);
+    }
+
+    public void updateRules(String armorCategory, Boolean twoHanded) {
+        this.armorCategory = armorCategory;
+        this.twoHanded = twoHanded;
     }
 
     public Long getId() { return id; }
     public String getExternalId() { return externalId; }
     public String getName() { return name; }
     public String getCategory() { return category; }
+    public String getArmorCategory() { return armorCategory; }
+    public Boolean getTwoHanded() { return twoHanded; }
 }

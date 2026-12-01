@@ -38,6 +38,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("Data conflict; retry the request"));
     }
 
+    @ExceptionHandler(InventoryConflictException.class)
+    public ResponseEntity<ErrorResponse> handleInventoryConflict(InventoryConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(exception.getMessage()));
+    }
+
     @ExceptionHandler(ExternalIntegrationException.class)
     public ResponseEntity<ErrorResponse> handleExternalIntegration(ExternalIntegrationException exception) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ErrorResponse(exception.getMessage()));

@@ -49,7 +49,7 @@ class CharacterExportTests {
     void downloadsCurrentCharacterAndInventoryAsJson() throws Exception {
         when(characterService.findCharacterById(7L)).thenReturn(character());
         when(inventoryService.findInventory(7L)).thenReturn(List.of(new InventoryItemResponse(8L,
-                new EquipmentResponse(9L, "longsword", "Longsword", null), 3, true)));
+                new EquipmentResponse(9L, "longsword", "Longsword", null), 3, 2, true)));
 
         mvc.perform(get("/api/characters/7/export"))
                 .andExpect(status().isOk())
@@ -73,6 +73,7 @@ class CharacterExportTests {
                 .andExpect(jsonPath("$.inventory[0].equipment.name").value("Longsword"))
                 .andExpect(jsonPath("$.inventory[0].equipment.category").value(nullValue()))
                 .andExpect(jsonPath("$.inventory[0].quantity").value(3))
+                .andExpect(jsonPath("$.inventory[0].equippedQuantity").value(2))
                 .andExpect(jsonPath("$.inventory[0].equipped").value(true));
         verify(inventoryService).findInventory(7L);
     }
