@@ -43,3 +43,5 @@ Para baixar a ficha de um personagem existente, execute `Invoke-WebRequest http:
 Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. `quantity` continua sendo o total possuído; uma única unidade de cada item pode ficar em uso. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
 
 O workflow em `.github/workflows/ci.yml` executa `gradlew build` em pushes e pull requests. Não há deploy automático.
+
+Para o mini app do PDI, a API permite chamadas do Angular local em `http://localhost:4200` e `http://127.0.0.1:4200`. A configuração fica em `ApiCorsConfig` e se aplica apenas às rotas `/api/**`.
