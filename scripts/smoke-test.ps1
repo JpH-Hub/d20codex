@@ -66,42 +66,40 @@ try {
 
     $firstPath = "/api/characters/$firstId/inventory-items"
     $secondPath = "/api/characters/$secondId/inventory-items"
-    $newItem = Request 'POST' $firstPath @{ externalId = 'longsword'; quantity = 2 }
+    $newItem = Request 'POST' $firstPath @{ externalId = 'longsword' }
     Assert-Result ($newItem.Status -eq 201 -and -not $newItem.Data.equipped) 'First item was not created unequipped'
     $itemId = [long]$newItem.Data.id
     $equipmentId = [long]$newItem.Data.equipment.id
-    $incremented = Request 'POST' $firstPath @{ externalId = 'longsword'; quantity = 3 }
-    Assert-Result ($incremented.Status -eq 200 -and $incremented.Data.quantity -eq 5) 'Repeated addition did not increment quantity'
-    $quantity = Request 'PUT' "$firstPath/$itemId/quantity" @{ quantity = 4 }
-    Assert-Result ($quantity.Status -eq 200 -and $quantity.Data.quantity -eq 4) 'Quantity update failed'
+    $duplicate = Request 'POST' $firstPath @{ externalId = 'longsword' }
+    Assert-Result ($duplicate.Status -eq 409) 'Repeated addition did not return 409'
+    Assert-Result ((Query-Database "select count(*) from inventory_items where character_id = $firstId") -eq '1') 'Repeated addition created another entry'
     $equipped = Request 'PUT' "$firstPath/$itemId/equipped" @{ equipped = $true }
     Assert-Result ($equipped.Status -eq 200 -and $equipped.Data.equipped) 'Equipped update failed'
-    Assert-Result ((Query-Database "select quantity || ':' || equipped from inventory_items where id = $itemId") -eq '4:true') 'Inventory update was not persisted'
+    Assert-Result ((Query-Database "select equipped from inventory_items where id = $itemId") -eq 't') 'Inventory update was not persisted'
     $null = Query-Database "update equipment set two_handed = null where id = $equipmentId"
     $legacyItem = Request 'GET' $firstPath
     Assert-Result ($legacyItem.Status -eq 200 -and $legacyItem.Data[0].equipped) 'Equipped state was not read'
     Assert-Result ((Request 'PUT' "$firstPath/$itemId/equipped" @{ equipped = $true }).Status -eq 200) 'Repeated equip failed'
     Assert-Result ((Query-Database "select two_handed from equipment where id = $equipmentId") -eq 'f') 'Legacy weapon properties were not refreshed'
-    Assert-Result ((Request 'PUT' "$firstPath/$itemId/quantity" @{ quantity = 1 }).Status -eq 200) 'Owned quantity could not be reduced to one'
 
-    $shield = Request 'POST' $firstPath @{ externalId = 'shield'; quantity = 2 }
+    $shield = Request 'POST' $firstPath @{ externalId = 'shield' }
     Assert-Result ($shield.Status -eq 201) 'Shield was not added'
     $null = Query-Database "update equipment set armor_category = null where id = $($shield.Data.equipment.id)"
     $shieldPath = "$firstPath/$($shield.Data.id)/equipped"
     Assert-Result ((Request 'PUT' $shieldPath @{ equipped = $true }).Status -eq 200) 'Shield was not equipped beside one sword'
-    $dagger = Request 'POST' $firstPath @{ externalId = 'dagger'; quantity = 1 }
+    $dagger = Request 'POST' $firstPath @{ externalId = 'dagger' }
     $daggerPath = "$firstPath/$($dagger.Data.id)/equipped"
     Assert-Result ((Request 'PUT' $daggerPath @{ equipped = $true }).Status -eq 200) 'Dagger did not replace sword'
     Assert-Result ((Query-Database "select equipped from inventory_items where id = $itemId") -eq 'f') 'Sword was not unequipped automatically'
     Assert-Result ((Query-Database "select equipped from inventory_items where id = $($shield.Data.id)") -eq 't') 'Shield was unequipped by one-handed weapon'
     Assert-Result ((Query-Database "select armor_category from equipment where external_id = 'shield'") -eq 'Shield') 'Shield metadata was not persisted'
 
-    $chainMail = Request 'POST' $firstPath @{ externalId = 'chain-mail'; quantity = 1 }
-    $leatherArmor = Request 'POST' $firstPath @{ externalId = 'leather-armor'; quantity = 1 }
+    $chainMail = Request 'POST' $firstPath @{ externalId = 'chain-mail' }
+    $leatherArmor = Request 'POST' $firstPath @{ externalId = 'leather-armor' }
     Assert-Result ((Request 'PUT' "$firstPath/$($chainMail.Data.id)/equipped" @{ equipped = $true }).Status -eq 200) 'Armor was not equipped'
     Assert-Result ((Request 'PUT' "$firstPath/$($leatherArmor.Data.id)/equipped" @{ equipped = $true }).Status -eq 409) 'Two armor suits were equipped'
 
-    $greatsword = Request 'POST' $firstPath @{ externalId = 'greatsword'; quantity = 1 }
+    $greatsword = Request 'POST' $firstPath @{ externalId = 'greatsword' }
     $greatswordPath = "$firstPath/$($greatsword.Data.id)/equipped"
     Assert-Result ((Request 'PUT' $greatswordPath @{ equipped = $true }).Status -eq 200) 'Two-handed sword did not replace dagger and shield'
     Assert-Result ((Query-Database "select equipped from inventory_items where id = $($dagger.Data.id)") -eq 'f') 'Dagger was not unequipped automatically'
@@ -110,7 +108,7 @@ try {
     $firstList = Request 'GET' $firstPath
     Assert-Result ($firstList.Status -eq 200 -and @($firstList.Data).Count -eq 6) 'Inventory list is incorrect'
 
-    $shared = Request 'POST' $secondPath @{ externalId = 'longsword'; quantity = 1 }
+    $shared = Request 'POST' $secondPath @{ externalId = 'longsword' }
     Assert-Result ($shared.Status -eq 201 -and $shared.Data.equipment.id -eq $equipmentId) 'Equipment was duplicated'
     $secondItemId = [long]$shared.Data.id
     Assert-Result ((Query-Database "select count(*) from equipment where external_id = 'longsword'") -eq '1') 'Equipment row is not unique'
@@ -119,11 +117,11 @@ try {
     $export = Request 'GET' "/api/characters/$firstId/export"
     Assert-Result ($export.Status -eq 200 -and $export.Data.name -eq 'Updated Smoke Test' -and $export.Data.level -eq 2) 'Character export is incorrect'
     $exportedSword = $export.Data.inventory | Where-Object { $_.equipment.externalId -eq 'greatsword' }
-    Assert-Result (@($export.Data.inventory).Count -eq 6 -and $exportedSword.equipped) 'Inventory export is incorrect'
+    Assert-Result (@($export.Data.inventory).Count -eq 6 -and $exportedSword.equipped -and -not ($exportedSword.PSObject.Properties.Name -contains 'quantity')) 'Inventory export is incorrect'
     Assert-Result ((Query-Database "select (select count(*) from characters) || ':' || (select count(*) from equipment) || ':' || (select count(*) from inventory_items)") -eq $databaseStateBeforeExport) 'Export modified database rows'
 
-    $invalid = Request 'POST' $firstPath @{ externalId = 'longsword'; quantity = 0 }
-    Assert-Result ($invalid.Status -eq 400) 'Invalid quantity did not return 400'
+    $invalid = Request 'POST' $firstPath @{ externalId = '../longsword' }
+    Assert-Result ($invalid.Status -eq 400) 'Invalid externalId did not return 400'
     $missing = Request 'GET' '/api/characters/-1/inventory-items'
     Assert-Result ($missing.Status -eq 404) 'Missing character did not return 404'
     $missingExport = Request 'GET' '/api/characters/-1/export'

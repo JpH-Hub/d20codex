@@ -1,6 +1,6 @@
 # Revisão do inventário e das regras de D&D 5e (2014)
 
-> Registro histórico da decisão anterior. A revisão de 2026-12-01 substituiu `equippedQuantity` pelo booleano `equipped`; consulte a SPEC-06 para o contrato atual.
+> Registro histórico da decisão anterior. A revisão de 2026-12-01 substituiu `equippedQuantity` pelo booleano `equipped`; consulte a SPEC-06 para o contrato atual. Em 2026-12-02, a quantidade também foi removida do inventário (SPEC-03).
 
 **Data:** 2026-12-01. **Objetivo:** registrar pontos para a revisão de 2026-12-02. Este documento não altera as SPECs aprovadas nem implementa novas regras.
 

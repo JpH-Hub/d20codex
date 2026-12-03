@@ -20,6 +20,8 @@ Este arquivo resume o contexto necessário para continuar o projeto em outra ins
 - Regras planejadas: nível e seis atributos entre 1 e 20; quantidades positivas; adicionar um equipamento já presente incrementa sua quantidade; excluir um personagem remove seu inventário sem excluir equipamentos compartilhados.
 - Exportação planejada: JSON com dados do personagem e do inventário, baixado por um botão na tela de detalhes da ficha.
 
+> Contrato atual: a revisão de 2026-12-02 removeu a quantidade do inventário. Cada personagem tem no máximo uma entrada por equipamento, guardada ou equipada. Consulte a SPEC-03.
+
 Esses pontos vieram do escopo acadêmico entregue. As SPEC-01 a SPEC-03 foram aprovadas, mas ainda não foram implementadas; as decisões técnicas abertas nas SPEC-02 e SPEC-03 devem ser resolvidas antes do código.
 
 ## Escopo planejado no trabalho de Front-end III

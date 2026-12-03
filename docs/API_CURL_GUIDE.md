@@ -29,7 +29,7 @@ curl --request POST --url 'http://localhost:8080/api/characters' --header 'Conte
 Esperado: `201` quando o item ainda não pertence ao personagem. Copie o `id` principal da resposta: ele é o ID do item de inventário da longsword. Substitua o item `1` abaixo se necessário.
 
 ```bash
-curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword","quantity":1}'
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword"}'
 ```
 
 ### 4. Equipar a longsword
@@ -45,7 +45,7 @@ curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items
 Copie o `id` principal da resposta como ID do item de inventário do shield. Substitua o item `2` abaixo se necessário.
 
 ```bash
-curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"shield","quantity":1}'
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"shield"}'
 ```
 
 ### 6. Equipar o shield
@@ -61,7 +61,7 @@ curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items
 Copie o `id` principal da resposta como ID do item de inventário da greatsword. Substitua o item `3` abaixo se necessário.
 
 ```bash
-curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"greatsword","quantity":1}'
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"greatsword"}'
 ```
 
 ### 8. Equipar a greatsword e mostrar a troca automática
@@ -150,16 +150,10 @@ curl --request DELETE --url 'http://localhost:8080/api/characters/1'
 
 ### Inventário
 
-Adicionar novamente o mesmo `externalId` aumenta `quantity` no item de inventário existente e retorna `200`:
+Adicionar novamente o mesmo `externalId` não cria outra entrada. A API retorna `409` com `{"message":"Equipment already in inventory: longsword"}` e mantém o item existente:
 
 ```bash
-curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword","quantity":2}'
-```
-
-Definir a quantidade possuída do item de inventário `1`:
-
-```bash
-curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/1/quantity' --header 'Content-Type: application/json' --data-raw '{"quantity":2}'
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword"}'
 ```
 
 Desequipar o item de inventário `3`:
@@ -174,4 +168,4 @@ Excluir o item de inventário `1`:
 curl --request DELETE --url 'http://localhost:8080/api/characters/1/inventory-items/1'
 ```
 
-A rota `/equipped-quantity` não existe. `quantity` é a quantidade possuída; `equipped` indica, com um valor booleano, se esse tipo de item está em uso.
+As rotas `/quantity` e `/equipped-quantity` não existem. O inventário não tem quantidade: cada personagem tem no máximo uma entrada por equipamento, e `equipped` indica, com um valor booleano, se ela está em uso.

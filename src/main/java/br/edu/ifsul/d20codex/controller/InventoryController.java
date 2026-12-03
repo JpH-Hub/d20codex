@@ -1,6 +1,7 @@
 package br.edu.ifsul.d20codex.controller;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import br.edu.ifsul.d20codex.dto.AddInventoryItemRequest;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
 import br.edu.ifsul.d20codex.dto.UpdateEquippedRequest;
-import br.edu.ifsul.d20codex.dto.UpdateQuantityRequest;
 import br.edu.ifsul.d20codex.service.InventoryService;
 import jakarta.validation.Valid;
 
@@ -33,14 +33,7 @@ public class InventoryController {
     @PostMapping
     public ResponseEntity<InventoryItemResponse> addInventoryItem(@PathVariable Long characterId,
             @Valid @RequestBody AddInventoryItemRequest request) {
-        InventoryService.AdditionResult result = inventoryService.addInventoryItem(characterId, request);
-        return ResponseEntity.status(result.created() ? 201 : 200).body(result.item());
-    }
-
-    @PutMapping("/{itemId}/quantity")
-    public InventoryItemResponse updateQuantity(@PathVariable Long characterId, @PathVariable Long itemId,
-            @Valid @RequestBody UpdateQuantityRequest request) {
-        return inventoryService.updateQuantity(characterId, itemId, request.quantity());
+        return ResponseEntity.status(HttpStatus.CREATED).body(inventoryService.addInventoryItem(characterId, request));
     }
 
     @PutMapping("/{itemId}/equipped")

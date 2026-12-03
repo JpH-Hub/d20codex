@@ -20,7 +20,7 @@ O CRUD de personagens está implementado. Integração com a API pública, inven
 
 Para iniciar um PostgreSQL local com Docker Compose, copie `.env.example` para `.env`, defina uma senha de desenvolvimento e execute `docker compose up -d`. O volume `postgres_data` preserva os dados entre reinicializações. Configure `DB_PASSWORD` no ambiente onde o Spring será executado com a mesma senha do arquivo `.env`.
 
-A configuração padrão usa `jdbc:postgresql://localhost:5432/d20codex` e usuário `postgres`. Se necessário, ajuste `DB_URL` e `DB_USER`. O `ddl-auto=update` facilita o desenvolvimento local e deve ser revisto antes de usar dados importantes.
+A configuração padrão usa `jdbc:postgresql://localhost:5432/d20codex` e usuário `postgres`. Se necessário, ajuste `DB_URL` e `DB_USER`. O `ddl-auto=update` facilita o desenvolvimento local e deve ser revisto antes de usar dados importantes. Ele não remove colunas: bancos criados antes de 2026-12-02 precisam da migração descrita em [`docs/migrations/`](docs/migrations/README.md) antes de iniciar a versão atual.
 
 ## Iniciar em outra máquina
 
@@ -58,7 +58,7 @@ Aguarde o Spring iniciar em `http://localhost:8080` e abra `http://localhost:808
 
 O volume do Docker preserva os registros do banco entre reinicializações; por isso, os novos IDs **não começam necessariamente em 1**. Para parar a aplicação, pressione Ctrl+C no terminal dela. Para parar o PostgreSQL sem apagar os dados, execute `docker compose down`.
 
-Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. `quantity` continua sendo o total possuído; uma única unidade de cada item pode ficar em uso. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
+Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. O inventário não tem quantidade: cada personagem tem no máximo uma entrada por equipamento, guardada ou equipada, e adicionar o mesmo equipamento de novo retorna `409`. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
 
 O workflow em `.github/workflows/ci.yml` executa `gradlew build` em pushes e pull requests. Não há deploy automático.
 

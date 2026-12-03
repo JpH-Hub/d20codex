@@ -14,7 +14,7 @@ Permitir o download da ficha atual de um personagem e de seu inventário em um �
 - A SPEC-01 fornece o personagem e o contrato de erros HTTP.
 - A SPEC-03 fornece os itens do inventário e os equipamentos persistidos.
 - As SPEC-01, SPEC-02 e SPEC-03 estão concluídas.
-- O escopo acadêmico prevê exportar nome, raça, classe, nível, atributos e inventário com quantidades e estado dos equipamentos.
+- O escopo acadêmico prevê exportar nome, raça, classe, nível, atributos e inventário com o estado dos equipamentos. A quantidade foi removida do inventário em 2026-12-02.
 
 ## 4. Escopo
 
@@ -40,7 +40,7 @@ Permitir o download da ficha atual de um personagem e de seu inventário em um �
 
 O objeto raiz inclui `id`, `name`, `race`, `characterClass`, `level`, `strength`, `dexterity`, `constitution`, `intelligence`, `wisdom`, `charisma`, `createdAt` e `inventory`.
 
-`inventory` é uma lista. Cada item inclui `id`, `equipment`, `quantity` e `equipped`. O objeto `equipment` inclui `id`, `externalId`, `name` e `category`, conforme os dados persistidos na SPEC-03. `category` pode ser `null` quando a origem não informar a categoria. O formato de `createdAt` é ISO 8601. A ordem dos itens da lista não é contratual.
+`inventory` é uma lista. Cada item inclui `id`, `equipment` e `equipped`; não há `quantity`. O objeto `equipment` inclui `id`, `externalId`, `name` e `category`, conforme os dados persistidos na SPEC-03. `category` pode ser `null` quando a origem não informar a categoria. O formato de `createdAt` é ISO 8601. A ordem dos itens da lista não é contratual.
 
 Para um personagem sem itens, `inventory` é `[]`; os demais campos continuam presentes.
 
@@ -60,14 +60,14 @@ Para um personagem sem itens, `inventory` é `[]`; os demais campos continuam pr
 ## 8. Regras de negócio
 
 - O arquivo representa o estado salvo no momento da requisição; não é um snapshot histórico.
-- O inventário contém apenas os itens associados ao personagem solicitado, com suas quantidades e estados atuais.
+- O inventário contém apenas os itens associados ao personagem solicitado, com seus estados atuais.
 - Equipamentos compartilhados aparecem apenas se fizerem parte do inventário desse personagem.
 - A categoria ausente de um equipamento permanece `null`.
 
 ## 9. Critérios de aceite
 
 - [x] O endpoint retorna `200`, JSON válido e cabeçalhos de download com o nome `character-{id}.json`.
-- [x] O JSON contém todos os campos do personagem e todos os itens de seu inventário com `id`, `externalId`, `name` e `category` do equipamento, quantidade e `equipped`.
+- [x] O JSON contém todos os campos do personagem e todos os itens de seu inventário com `id`, `externalId`, `name` e `category` do equipamento e `equipped`.
 - [x] Um personagem sem itens retorna `inventory: []`.
 - [x] A exportação reflete os dados persistidos e não chama a API externa nem grava no banco.
 - [x] Personagem inexistente retorna `404`; identificador malformado retorna `400`, ambos sem arquivo.
@@ -100,3 +100,4 @@ Para um personagem sem itens, `inventory` é `[]`; os demais campos continuam pr
 | 2026-12-01 | Contrato de equipamento alinhado à SPEC-03 por decisão do responsável pelo projeto; dependências concluídas. |
 | 2026-12-01 | Endpoint de exportação implementado e testado com MockMvc e PostgreSQL real; build com Java 21 aprovado. Aguardando revisão do responsável antes de concluir a SPEC. |
 | 2026-12-01 | Implementação aprovada pelo responsável; SPEC concluída. A extensão da SPEC-06 acrescenta `equippedQuantity` ao inventário exportado. |
+| 2026-12-02 | `quantity` removido dos itens exportados, conforme a revisão da SPEC-03; `equippedQuantity` já havia sido removido pela revisão da SPEC-06. |

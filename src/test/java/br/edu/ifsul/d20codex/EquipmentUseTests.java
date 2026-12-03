@@ -42,23 +42,22 @@ class EquipmentUseTests {
     }
 
     @Test
-    void equipsOneUnitFromAStackAndAllowsUnequipping() {
-        InventoryItem sword = addItem("shortsword", "Weapon", null, false, 3);
+    void equipsAndUnequipsAnInventoryEntry() {
+        InventoryItem sword = addItem("shortsword", "Weapon", null, false);
 
         assertTrue(service.updateEquipped(1L, sword.getId(), true).equipped());
         assertTrue(service.updateEquipped(1L, sword.getId(), true).equipped());
-        assertEquals(1, service.updateQuantity(1L, sword.getId(), 1).quantity());
         assertFalse(service.updateEquipped(1L, sword.getId(), false).equipped());
         assertFalse(sword.isEquipped());
     }
 
     @Test
     void replacesTwoWeaponsAndRejectsSecondShield() {
-        InventoryItem first = addItem("shortsword", "Weapon", null, false, 1);
-        InventoryItem second = addItem("dagger", "Weapon", null, false, 1);
-        InventoryItem third = addItem("longsword", "Weapon", null, false, 1);
-        InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
-        InventoryItem otherShield = addItem("other-shield", "Armor", "Shield", false, 1);
+        InventoryItem first = addItem("shortsword", "Weapon", null, false);
+        InventoryItem second = addItem("dagger", "Weapon", null, false);
+        InventoryItem third = addItem("longsword", "Weapon", null, false);
+        InventoryItem shield = addItem("shield", "Armor", "Shield", false);
+        InventoryItem otherShield = addItem("other-shield", "Armor", "Shield", false);
 
         service.updateEquipped(1L, first.getId(), true);
         service.updateEquipped(1L, second.getId(), true);
@@ -74,11 +73,11 @@ class EquipmentUseTests {
 
     @Test
     void replacesWeaponAndShieldWithTwoHandedWeaponAndRejectsSecondArmorSuit() {
-        InventoryItem sword = addItem("longsword", "Weapon", null, false, 1);
-        InventoryItem greatsword = addItem("greatsword", "Weapon", null, true, 1);
-        InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
-        InventoryItem chainMail = addItem("chain-mail", "Armor", "Heavy", false, 1);
-        InventoryItem leatherArmor = addItem("leather-armor", "Armor", "Light", false, 1);
+        InventoryItem sword = addItem("longsword", "Weapon", null, false);
+        InventoryItem greatsword = addItem("greatsword", "Weapon", null, true);
+        InventoryItem shield = addItem("shield", "Armor", "Shield", false);
+        InventoryItem chainMail = addItem("chain-mail", "Armor", "Heavy", false);
+        InventoryItem leatherArmor = addItem("leather-armor", "Armor", "Light", false);
 
         service.updateEquipped(1L, sword.getId(), true);
         service.updateEquipped(1L, shield.getId(), true);
@@ -94,9 +93,9 @@ class EquipmentUseTests {
 
     @Test
     void replacesOnlyWeaponWhenEquippingOneHandedWeaponBesideShield() {
-        InventoryItem sword = addItem("longsword", "Weapon", null, false, 1);
-        InventoryItem shield = addItem("shield", "Armor", "Shield", false, 1);
-        InventoryItem dagger = addItem("dagger", "Weapon", null, false, 1);
+        InventoryItem sword = addItem("longsword", "Weapon", null, false);
+        InventoryItem shield = addItem("shield", "Armor", "Shield", false);
+        InventoryItem dagger = addItem("dagger", "Weapon", null, false);
 
         service.updateEquipped(1L, sword.getId(), true);
         service.updateEquipped(1L, shield.getId(), true);
@@ -107,7 +106,7 @@ class EquipmentUseTests {
 
     @Test
     void loadsMissingRulesForExistingEquipment() {
-        InventoryItem greatsword = addItem("greatsword", "Weapon", null, null, 1);
+        InventoryItem greatsword = addItem("greatsword", "Weapon", null, null);
         when(catalog.findEquipmentByIndex("greatsword")).thenReturn(
                 new EquipmentDetail("greatsword", "Greatsword", "Weapon", null, true, null, null));
         ReflectionTestUtils.setField(greatsword, "equipped", true);
@@ -117,10 +116,10 @@ class EquipmentUseTests {
         verify(catalog).findEquipmentByIndex("greatsword");
     }
 
-    private InventoryItem addItem(String index, String category, String armorCategory, Boolean twoHanded, int quantity) {
+    private InventoryItem addItem(String index, String category, String armorCategory, Boolean twoHanded) {
         Equipment equipment = new Equipment(index, index, category, armorCategory, twoHanded);
         ReflectionTestUtils.setField(equipment, "id", (long) inventory.size() + 1);
-        InventoryItem item = new InventoryItem(character, equipment, quantity);
+        InventoryItem item = new InventoryItem(character, equipment);
         ReflectionTestUtils.setField(item, "id", (long) inventory.size() + 1);
         inventory.add(item);
         when(items.findByIdAndCharacterId(item.getId(), 1L)).thenReturn(Optional.of(item));
