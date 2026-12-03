@@ -68,11 +68,15 @@ class EquipmentUseTests {
         service.updateEquipped(1L, first.getId(), true);
         service.updateEquipped(1L, shield.getId(), true);
         service.updateEquipped(1L, first.getId(), false);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, otherShield.getId(), true));
+        InventoryConflictException conflict = assertThrows(InventoryConflictException.class,
+                () -> service.updateEquipped(1L, otherShield.getId(), true));
+        assertEquals("Only one shield can be equipped", conflict.getMessage());
+        assertTrue(shield.isEquipped());
+        assertFalse(otherShield.isEquipped());
     }
 
     @Test
-    void replacesWeaponAndShieldWithTwoHandedWeaponAndRejectsSecondArmorSuit() {
+    void replacesWeaponAndShieldWithTwoHandedWeaponAndSwapsArmorSuits() {
         InventoryItem sword = addItem("longsword", "Weapon", null, false);
         InventoryItem greatsword = addItem("greatsword", "Weapon", null, true);
         InventoryItem shield = addItem("shield", "Armor", "Shield", false);
@@ -84,11 +88,15 @@ class EquipmentUseTests {
         assertTrue(service.updateEquipped(1L, greatsword.getId(), true).equipped());
         assertFalse(sword.isEquipped());
         assertFalse(shield.isEquipped());
-        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, shield.getId(), true));
+        InventoryConflictException conflict = assertThrows(InventoryConflictException.class,
+                () -> service.updateEquipped(1L, shield.getId(), true));
+        assertEquals("Not enough free hands to equip shield", conflict.getMessage());
         service.updateEquipped(1L, greatsword.getId(), false);
         service.updateEquipped(1L, shield.getId(), true);
         service.updateEquipped(1L, chainMail.getId(), true);
-        assertThrows(InventoryConflictException.class, () -> service.updateEquipped(1L, leatherArmor.getId(), true));
+        assertTrue(service.updateEquipped(1L, leatherArmor.getId(), true).equipped());
+        assertFalse(chainMail.isEquipped());
+        assertTrue(shield.isEquipped());
     }
 
     @Test

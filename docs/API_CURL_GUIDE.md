@@ -156,6 +156,17 @@ Adicionar novamente o mesmo `externalId` não cria outra entrada. A API retorna 
 curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"longsword"}'
 ```
 
+Trocar de armadura: adicione `chain-mail` e `leather-armor`, equipe a primeira e depois a segunda. Esperado: `200` nas duas; ao equipar a `leather-armor`, a API desequipa a `chain-mail` na mesma transação. Escudo e armas em uso não mudam. Use os IDs retornados nos `POST`:
+
+```bash
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"chain-mail"}'
+curl --request POST --url 'http://localhost:8080/api/characters/1/inventory-items' --header 'Content-Type: application/json' --data-raw '{"externalId":"leather-armor"}'
+curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/4/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":true}'
+curl --request PUT --url 'http://localhost:8080/api/characters/1/inventory-items/5/equipped' --header 'Content-Type: application/json' --data-raw '{"equipped":true}'
+```
+
+Um segundo escudo continua retornando `409` com `{"message":"Only one shield can be equipped"}`.
+
 Desequipar o item de inventário `3`:
 
 ```bash

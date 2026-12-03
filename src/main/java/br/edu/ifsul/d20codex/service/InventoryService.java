@@ -88,7 +88,6 @@ public class InventoryService {
         loadEquipmentRules(targetEquipment);
         int occupiedHands = countOccupiedHands(targetEquipment);
         int equippedShields = isShield(targetEquipment) ? 1 : 0;
-        int equippedArmor = isArmorSuit(targetEquipment) ? 1 : 0;
         List<InventoryItem> inventory = inventoryItemRepository.findByCharacterId(characterId);
         for (InventoryItem other : inventory) {
             if (other.getId().equals(target.getId()) || !other.isEquipped()) {
@@ -96,9 +95,12 @@ public class InventoryService {
             }
             Equipment equipment = other.getEquipment();
             loadEquipmentRules(equipment);
+            if (isArmorSuit(targetEquipment) && isArmorSuit(equipment)) {
+                other.setEquipped(false);
+                continue;
+            }
             occupiedHands += countOccupiedHands(equipment);
             if (isShield(equipment)) { equippedShields++; }
-            if (isArmorSuit(equipment)) { equippedArmor++; }
         }
         if ("Weapon".equalsIgnoreCase(targetEquipment.getCategory()) && occupiedHands > 2) {
             for (InventoryItem other : inventory) {
@@ -114,8 +116,11 @@ public class InventoryService {
                 }
             }
         }
-        if (occupiedHands > 2 || equippedShields > 1 || equippedArmor > 1) {
-            throw new InventoryConflictException("Equipment exceeds available hands, shields or armor");
+        if (equippedShields > 1) {
+            throw new InventoryConflictException("Only one shield can be equipped");
+        }
+        if (occupiedHands > 2) {
+            throw new InventoryConflictException("Not enough free hands to equip " + targetEquipment.getName());
         }
     }
 
