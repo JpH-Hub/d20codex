@@ -10,7 +10,6 @@ import br.edu.ifsul.d20codex.dto.AddInventoryItemRequest;
 import br.edu.ifsul.d20codex.dto.EquipmentDetail;
 import br.edu.ifsul.d20codex.dto.EquipmentResponse;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
-import br.edu.ifsul.d20codex.exception.InvalidInventoryRequestException;
 import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
@@ -22,8 +21,6 @@ import br.edu.ifsul.d20codex.repository.InventoryItemRepository;
 
 @Service
 public class InventoryService {
-    public record AdditionResult(InventoryItemResponse item, boolean created) {}
-
     private final CharacterRepository characterRepository;
     private final EquipmentRepository equipmentRepository;
     private final InventoryItemRepository inventoryItemRepository;
@@ -48,29 +45,14 @@ public class InventoryService {
     }
 
     @Transactional
-    public AdditionResult addInventoryItem(Long characterId, AddInventoryItemRequest request) {
+    public InventoryItemResponse addInventoryItem(Long characterId, AddInventoryItemRequest request) {
         Character character = lockCharacter(characterId);
         Equipment equipment = equipmentRepository.findByExternalId(request.externalId())
                 .orElseGet(() -> createEquipment(request.externalId()));
-        InventoryItem item = inventoryItemRepository.findByCharacterIdAndEquipmentId(characterId, equipment.getId())
-                .orElse(null);
-        if (item != null) {
-            if (item.getQuantity() > Integer.MAX_VALUE - request.quantity()) {
-                throw new InvalidInventoryRequestException("Quantity is too large");
-            }
-            item.addQuantity(request.quantity());
-            return new AdditionResult(toResponse(item), false);
+        if (inventoryItemRepository.findByCharacterIdAndEquipmentId(characterId, equipment.getId()).isPresent()) {
+            throw new InventoryConflictException("Equipment already in inventory: " + request.externalId());
         }
-        InventoryItem created = inventoryItemRepository.save(new InventoryItem(character, equipment, request.quantity()));
-        return new AdditionResult(toResponse(created), true);
-    }
-
-    @Transactional
-    public InventoryItemResponse updateQuantity(Long characterId, Long itemId, int quantity) {
-        lockCharacter(characterId);
-        InventoryItem item = findItem(characterId, itemId);
-        item.setQuantity(quantity);
-        return toResponse(item);
+        return toResponse(inventoryItemRepository.save(new InventoryItem(character, equipment)));
     }
 
     @Transactional
@@ -177,6 +159,6 @@ public class InventoryService {
         Equipment equipment = item.getEquipment();
         return new InventoryItemResponse(item.getId(), new EquipmentResponse(equipment.getId(),
                 equipment.getExternalId(), equipment.getName(), equipment.getCategory()),
-                item.getQuantity(), item.isEquipped());
+                item.isEquipped());
     }
 }

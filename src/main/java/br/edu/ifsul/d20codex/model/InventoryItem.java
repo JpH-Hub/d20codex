@@ -24,25 +24,19 @@ public class InventoryItem {
     @JoinColumn(name = "equipment_id", nullable = false)
     private Equipment equipment;
     @Column(nullable = false)
-    private int quantity;
-    @Column(nullable = false)
     private boolean equipped;
 
     protected InventoryItem() {}
 
-    public InventoryItem(Character character, Equipment equipment, int quantity) {
+    public InventoryItem(Character character, Equipment equipment) {
         this.character = character;
         this.equipment = equipment;
-        this.quantity = quantity;
         this.equipped = false;
     }
 
-    public void addQuantity(int additionalQuantity) { this.quantity = Math.addExact(this.quantity, additionalQuantity); }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
     public void setEquipped(boolean equipped) { this.equipped = equipped; }
     public Long getId() { return id; }
     public Character getCharacter() { return character; }
     public Equipment getEquipment() { return equipment; }
-    public int getQuantity() { return quantity; }
     public boolean isEquipped() { return equipped; }
 }

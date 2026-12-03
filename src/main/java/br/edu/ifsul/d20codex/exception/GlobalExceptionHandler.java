@@ -28,11 +28,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
     }
 
-    @ExceptionHandler(InvalidInventoryRequestException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidInventory(InvalidInventoryRequestException exception) {
-        return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
-    }
-
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleConflict(DataIntegrityViolationException exception) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse("Data conflict; retry the request"));

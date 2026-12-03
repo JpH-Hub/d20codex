@@ -10,9 +10,9 @@ A SPEC-03 está concluída. Esta extensão limita equipamentos em uso sem altera
 
 ## Contrato
 
-- `quantity` representa unidades possuídas. `equipped` indica se uma unidade daquele item está em uso; duas unidades do mesmo equipamento ficam na mesma linha e não podem ser equipadas simultaneamente.
-- `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` aceita `{"equipped":true}` ou `{"equipped":false}`. A rota e o campo `equippedQuantity` foram removidos da API.
-- A exportação inclui `quantity` e `equipped`, sem `equippedQuantity`.
+- Cada item de inventário é uma única entrada por personagem e equipamento, sem quantidade. `equipped` indica se essa entrada está em uso.
+- `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` aceita `{"equipped":true}` ou `{"equipped":false}`. A rota e o campo `equippedQuantity` foram removidos da API, assim como a rota e o campo `quantity`.
+- A exportação inclui `equipped`, sem `quantity` nem `equippedQuantity`.
 - Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas automaticamente. Uma arma de duas mãos também desequipa o escudo. A troca ocorre na mesma transação.
 - Equipar escudo ou armadura acima dos limites continua retornando `409`, sem troca automática.
 
@@ -37,3 +37,4 @@ Testar pilha de armas com uso booleano, troca por terceira arma, troca por arma 
 | 2026-12-01 | Implementação aprovada pelo responsável; SPEC concluída. |
 | 2026-12-01 | Revisão autorizada pelo responsável: removida a quantidade em uso; cada item usa apenas `equipped`. A coluna antiga `equipped_quantity`, quando existente no banco, fica sem uso até uma futura migração. |
 | 2026-12-01 | Troca automática de armas autorizada: libera armas em uso quando faltam mãos; arma de duas mãos também libera o escudo. |
+| 2026-12-02 | Quantidade removida do inventário (revisão da SPEC-03). `docs/migrations/2026-12-02-remove-inventory-quantity.sql` remove as colunas `quantity` e `equipped_quantity`. |

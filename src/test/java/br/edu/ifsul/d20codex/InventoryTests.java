@@ -32,7 +32,6 @@ import br.edu.ifsul.d20codex.dto.EquipmentDetail;
 import br.edu.ifsul.d20codex.dto.EquipmentResponse;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
 import br.edu.ifsul.d20codex.exception.GlobalExceptionHandler;
-import br.edu.ifsul.d20codex.exception.InvalidInventoryRequestException;
 import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
@@ -46,7 +45,7 @@ import br.edu.ifsul.d20codex.service.InventoryService;
 
 class InventoryTests {
     @Test
-    void addsAndIncrementsAnExistingEquipmentForOneCharacter() {
+    void addsEquipmentOnceAndRejectsTheSameEquipmentAgain() {
         CharacterRepository characters = mock(CharacterRepository.class);
         EquipmentRepository equipmentRepository = mock(EquipmentRepository.class);
         InventoryItemRepository items = mock(InventoryItemRepository.class);
@@ -56,17 +55,18 @@ class InventoryTests {
         ReflectionTestUtils.setField(equipment, "id", 4L);
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
         when(equipmentRepository.findByExternalId("longsword")).thenReturn(Optional.of(equipment));
-        InventoryItem item = new InventoryItem(character, equipment, 2);
+        InventoryItem item = new InventoryItem(character, equipment);
         ReflectionTestUtils.setField(item, "id", 7L);
         when(items.findByCharacterIdAndEquipmentId(1L, 4L)).thenReturn(Optional.empty(), Optional.of(item));
         when(items.save(any())).thenReturn(item);
 
-        InventoryService.AdditionResult first = service.addInventoryItem(1L, new AddInventoryItemRequest("longsword", 2));
-        assertTrue(first.created());
-        assertFalse(first.item().equipped());
-        InventoryService.AdditionResult second = service.addInventoryItem(1L, new AddInventoryItemRequest("longsword", 3));
-        assertFalse(second.created());
-        assertEquals(5, second.item().quantity());
+        InventoryItemResponse first = service.addInventoryItem(1L, new AddInventoryItemRequest("longsword"));
+        assertEquals(7L, first.id());
+        assertFalse(first.equipped());
+        InventoryConflictException duplicate = assertThrows(InventoryConflictException.class,
+                () -> service.addInventoryItem(1L, new AddInventoryItemRequest("longsword")));
+        assertEquals("Equipment already in inventory: longsword", duplicate.getMessage());
+        verify(items, org.mockito.Mockito.times(1)).save(any());
         verify(characters, org.mockito.Mockito.times(2)).findByIdForUpdate(1L);
     }
 
@@ -92,9 +92,9 @@ class InventoryTests {
             return item;
         });
 
-        InventoryService.AdditionResult result = service.addInventoryItem(1L, new AddInventoryItemRequest("rope", 1));
-        assertEquals("rope", result.item().equipment().externalId());
-        assertEquals("Adventuring Gear", result.item().equipment().category());
+        InventoryItemResponse result = service.addInventoryItem(1L, new AddInventoryItemRequest("rope"));
+        assertEquals("rope", result.equipment().externalId());
+        assertEquals("Adventuring Gear", result.equipment().category());
         verify(catalog).findEquipmentByIndex("rope");
         verify(equipmentRepository).saveAndFlush(any());
         verify(items).save(any());
@@ -107,7 +107,7 @@ class InventoryTests {
         InventoryService service = new InventoryService(characters, mock(EquipmentRepository.class), items, mock(DndCatalogService.class));
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
         Equipment equipment = new Equipment("rope", "Rope", null, null, false);
-        InventoryItem item = new InventoryItem(character, equipment, 1);
+        InventoryItem item = new InventoryItem(character, equipment);
         ReflectionTestUtils.setField(item, "id", 7L);
         when(characters.findById(1L)).thenReturn(Optional.of(character));
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
@@ -115,54 +115,42 @@ class InventoryTests {
         when(items.findByIdAndCharacterId(7L, 1L)).thenReturn(Optional.of(item));
 
         assertEquals(1, service.findInventory(1L).size());
-        assertEquals(4, service.updateQuantity(1L, 7L, 4).quantity());
         assertTrue(service.updateEquipped(1L, 7L, true).equipped());
         service.deleteInventoryItem(1L, 7L);
         verify(items).delete(item);
-        assertThrows(ResourceNotFoundException.class, () -> service.updateQuantity(2L, 7L, 4));
+        assertThrows(ResourceNotFoundException.class, () -> service.updateEquipped(2L, 7L, true));
         assertThrows(ResourceNotFoundException.class, () -> service.findInventory(2L));
     }
 
     @Test
-    void rejectsOverflowAndInvalidHttpRequests() throws Exception {
-        CharacterRepository characters = mock(CharacterRepository.class);
-        EquipmentRepository equipmentRepository = mock(EquipmentRepository.class);
-        InventoryItemRepository items = mock(InventoryItemRepository.class);
-        InventoryService service = new InventoryService(characters, equipmentRepository, items, mock(DndCatalogService.class));
-        Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
-        Equipment equipment = new Equipment("rope", "Rope", null, null, false);
-        ReflectionTestUtils.setField(equipment, "id", 5L);
-        InventoryItem item = new InventoryItem(character, equipment, Integer.MAX_VALUE);
-        when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
-        when(equipmentRepository.findByExternalId("rope")).thenReturn(Optional.of(equipment));
-        when(items.findByCharacterIdAndEquipmentId(1L, 5L)).thenReturn(Optional.of(item));
-        assertThrows(InvalidInventoryRequestException.class,
-                () -> service.addInventoryItem(1L, new AddInventoryItemRequest("rope", 1)));
-
+    void mapsInventoryHttpRequestsAndErrors() throws Exception {
         InventoryService controllerService = mock(InventoryService.class);
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new InventoryController(controllerService))
                 .setControllerAdvice(new GlobalExceptionHandler()).setValidator(validator).build();
         String base = "/api/characters/1/inventory-items";
-        mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"../rope\",\"quantity\":0}"))
+        mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"../rope\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.externalId").exists());
-        mvc.perform(put(base + "/7/quantity").contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":0}"))
-                .andExpect(status().isBadRequest());
         mvc.perform(put(base + "/7/equipped").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
         when(controllerService.findInventory(1L)).thenReturn(List.of());
         mvc.perform(get(base)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
-        when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 1, false), true));
-        mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.equipment.externalId").value("rope"));
-        when(controllerService.addInventoryItem(any(), any())).thenReturn(new InventoryService.AdditionResult(
-                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), 2, false), false));
-        mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\",\"quantity\":1}"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.quantity").value(2));
+        when(controllerService.addInventoryItem(org.mockito.Mockito.eq(1L), any())).thenReturn(
+                new InventoryItemResponse(8L, new EquipmentResponse(5L, "rope", "Rope", null), false));
+        mvc.perform(post(base).contentType(MediaType.APPLICATION_JSON).content("{\"externalId\":\"rope\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.equipment.externalId").value("rope"))
+                .andExpect(jsonPath("$.quantity").doesNotExist());
+        when(controllerService.addInventoryItem(org.mockito.Mockito.eq(11L), any()))
+                .thenThrow(new InventoryConflictException("Equipment already in inventory: rope"));
+        mvc.perform(post("/api/characters/11/inventory-items").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"externalId\":\"rope\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Equipment already in inventory: rope"));
+        mvc.perform(put(base + "/7/quantity").contentType(MediaType.APPLICATION_JSON).content("{\"quantity\":2}"))
+                .andExpect(status().isNotFound());
         when(controllerService.updateEquipped(1L, 7L, true)).thenReturn(new InventoryItemResponse(7L,
-                new EquipmentResponse(5L, "rope", "Rope", null), 2, true));
+                new EquipmentResponse(5L, "rope", "Rope", null), true));
         mvc.perform(put(base + "/7/equipped").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"equipped\":true}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.equipped").value(true));
@@ -176,7 +164,7 @@ class InventoryTests {
         when(controllerService.addInventoryItem(org.mockito.Mockito.eq(10L), any()))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
         mvc.perform(post("/api/characters/10/inventory-items").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"externalId\":\"rope\",\"quantity\":1}"))
+                .content("{\"externalId\":\"rope\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Data conflict; retry the request"));
         mvc.perform(delete(base + "/7")).andExpect(status().isNoContent());
