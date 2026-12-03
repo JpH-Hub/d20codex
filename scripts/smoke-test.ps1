@@ -97,7 +97,8 @@ try {
     $chainMail = Request 'POST' $firstPath @{ externalId = 'chain-mail' }
     $leatherArmor = Request 'POST' $firstPath @{ externalId = 'leather-armor' }
     Assert-Result ((Request 'PUT' "$firstPath/$($chainMail.Data.id)/equipped" @{ equipped = $true }).Status -eq 200) 'Armor was not equipped'
-    Assert-Result ((Request 'PUT' "$firstPath/$($leatherArmor.Data.id)/equipped" @{ equipped = $true }).Status -eq 409) 'Two armor suits were equipped'
+    Assert-Result ((Request 'PUT' "$firstPath/$($leatherArmor.Data.id)/equipped" @{ equipped = $true }).Status -eq 200) 'Second armor suit was not equipped'
+    Assert-Result ((Query-Database "select equipped from inventory_items where id = $($chainMail.Data.id)") -eq 'f') 'Previous armor suit was not unequipped automatically'
 
     $greatsword = Request 'POST' $firstPath @{ externalId = 'greatsword' }
     $greatswordPath = "$firstPath/$($greatsword.Data.id)/equipped"

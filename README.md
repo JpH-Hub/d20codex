@@ -58,7 +58,7 @@ Aguarde o Spring iniciar em `http://localhost:8080` e abra `http://localhost:808
 
 O volume do Docker preserva os registros do banco entre reinicializações; por isso, os novos IDs **não começam necessariamente em 1**. Para parar a aplicação, pressione Ctrl+C no terminal dela. Para parar o PostgreSQL sem apagar os dados, execute `docker compose down`.
 
-Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. O inventário não tem quantidade: cada personagem tem no máximo uma entrada por equipamento, guardada ou equipada, e adicionar o mesmo equipamento de novo retorna `409`. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Tentar equipar escudo ou armadura acima dos limites retorna `409`.
+Para equipar ou desequipar um item do inventário, envie `PUT /api/characters/{characterId}/inventory-items/{itemId}/equipped` com `{"equipped":true}` ou `{"equipped":false}`. O inventário não tem quantidade: cada personagem tem no máximo uma entrada por equipamento, guardada ou equipada, e adicionar o mesmo equipamento de novo retorna `409`. Ao equipar uma arma sem mãos livres, as armas em uso são desequipadas; uma arma de duas mãos também desequipa o escudo. Ao equipar uma armadura, a armadura em uso é desequipada automaticamente. Tentar equipar um segundo escudo retorna `409` com `Only one shield can be equipped`; equipar escudo sem mão livre retorna `409` com `Not enough free hands to equip {nome}`.
 
 O workflow em `.github/workflows/ci.yml` executa `gradlew build` em pushes e pull requests. Não há deploy automático.
 
