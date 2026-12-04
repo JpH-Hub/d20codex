@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import br.edu.ifsul.d20codex.dto.EquipmentArmorClassResponse;
 import br.edu.ifsul.d20codex.dto.EquipmentDetail;
 import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.model.Character;
@@ -37,6 +38,7 @@ class EquipmentUseTests {
 
     @BeforeEach
     void setUp() {
+        when(characters.findById(1L)).thenReturn(Optional.of(character));
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
         when(items.findByCharacterId(1L)).thenAnswer(invocation -> List.copyOf(inventory));
     }
@@ -116,12 +118,53 @@ class EquipmentUseTests {
     void loadsMissingRulesForExistingEquipment() {
         InventoryItem greatsword = addItem("greatsword", "Weapon", null, null);
         when(catalog.findEquipmentByIndex("greatsword")).thenReturn(
-                new EquipmentDetail("greatsword", "Greatsword", "Weapon", null, true, null, null));
+                new EquipmentDetail("greatsword", "Greatsword", "Weapon", null, true, null, null, null, null));
         ReflectionTestUtils.setField(greatsword, "equipped", true);
 
         assertTrue(service.updateEquipped(1L, greatsword.getId(), true).equipped());
         service.updateEquipped(1L, greatsword.getId(), false);
         verify(catalog).findEquipmentByIndex("greatsword");
+    }
+
+    @Test
+    void calculatesDefenseFromEquipmentAndShowsItsSources() {
+        ReflectionTestUtils.setField(character, "dexterity", 18);
+        InventoryItem chainMail = addItem("chain-mail", "Armor", "Heavy", null);
+        InventoryItem shield = addItem("shield", "Armor", "Shield", null);
+        stubArmor(chainMail, 16, false, null);
+        stubArmor(shield, 2, false, null);
+
+        assertEquals(14, service.findEquipmentArmorClass(1L).total());
+        chainMail.setEquipped(true);
+        shield.setEquipped(true);
+        assertEquals(new EquipmentArmorClassResponse(18, 16, "chain-mail", 0, 2, "shield"),
+                service.findEquipmentArmorClass(1L));
+        shield.setEquipped(false);
+        assertEquals(16, service.findEquipmentArmorClass(1L).total());
+    }
+
+    @Test
+    void appliesFullDexterityToLightArmorAndCapsOnlyPositiveDexterityForMediumArmor() {
+        InventoryItem leather = addItem("leather-armor", "Armor", "Light", null);
+        InventoryItem breastplate = addItem("breastplate", "Armor", "Medium", null);
+        stubArmor(leather, 11, true, null);
+        stubArmor(breastplate, 14, true, 2);
+
+        ReflectionTestUtils.setField(character, "dexterity", 18);
+        leather.setEquipped(true);
+        assertEquals(15, service.findEquipmentArmorClass(1L).total());
+        leather.setEquipped(false);
+        breastplate.setEquipped(true);
+        assertEquals(16, service.findEquipmentArmorClass(1L).total());
+        ReflectionTestUtils.setField(character, "dexterity", 9);
+        assertEquals(13, service.findEquipmentArmorClass(1L).total());
+    }
+
+    private void stubArmor(InventoryItem item, int base, boolean dexterityBonus, Integer maxBonus) {
+        Equipment equipment = item.getEquipment();
+        when(catalog.findEquipmentByIndex(equipment.getExternalId())).thenReturn(new EquipmentDetail(
+                equipment.getExternalId(), equipment.getName(), "Armor", equipment.getArmorCategory(), false,
+                null, null, new EquipmentDetail.ArmorClass(base, dexterityBonus, maxBonus), null));
     }
 
     private InventoryItem addItem(String index, String category, String armorCategory, Boolean twoHanded) {

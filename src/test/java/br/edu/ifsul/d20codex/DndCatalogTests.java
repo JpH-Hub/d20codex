@@ -65,7 +65,7 @@ class DndCatalogTests {
         assertEquals(new DndClassDetail("fighter", "Fighter", 10,
                 List.of(new DndCatalogEntry("str", "STR"))), service.findClass("fighter"));
         assertEquals(new EquipmentDetail("longsword", "Longsword", "Weapon", null, false, new BigDecimal("3"),
-                List.of("First", "Second")), service.findEquipmentByIndex("longsword"));
+                List.of("First", "Second"), null, null), service.findEquipmentByIndex("longsword"));
         assertEquals(true, service.findEquipmentByIndex("greatsword").twoHanded());
         assertEquals("Shield", service.findEquipmentByIndex("shield").armorCategory());
         server.verify();
@@ -80,11 +80,16 @@ class DndCatalogTests {
         server.expect(once(), requestTo(BASE_URL + "/equipment"))
                 .andRespond(withSuccess("{\"results\":" + equipment + "}", MediaType.APPLICATION_JSON));
         server.expect(once(), requestTo(BASE_URL + "/equipment-categories/weapon"))
-                .andRespond(withSuccess("{\"equipment\":" + equipment + "}", MediaType.APPLICATION_JSON));
+                .andRespond(withSuccess("""
+                        {"equipment":[
+                          {"index":"longsword","name":"Longsword","url":"/api/2014/equipment/longsword"},
+                          {"index":"sword-of-wounding","name":"Sword of Wounding","url":"/api/2014/magic-items/sword-of-wounding"}
+                        ]}
+                        """, MediaType.APPLICATION_JSON));
 
         assertEquals(2, service.findEquipment(null, null).size());
         assertEquals(List.of(new DndCatalogEntry("longsword", "Longsword")),
-                service.findEquipment("LONG", "weapon"));
+                service.findEquipment("SWORD", "weapon"));
         assertThrows(InvalidDndCatalogRequestException.class, () -> service.findEquipment(" ", null));
         assertThrows(InvalidDndCatalogRequestException.class, () -> service.findEquipment(null, "../spells"));
         assertThrows(InvalidDndCatalogRequestException.class, () -> service.findRace("../classes"));
@@ -144,7 +149,7 @@ class DndCatalogTests {
         when(service.findEquipment(null, null)).thenReturn(List.of());
         when(service.findEquipmentByIndex("longsword")).thenReturn(
                 new EquipmentDetail("longsword", "Longsword", "Weapon", null, false,
-                        new BigDecimal("3"), List.of("First", "Second")));
+                        new BigDecimal("3"), List.of("First", "Second"), null, null));
         when(service.findRace("missing")).thenThrow(new ResourceNotFoundException("D&D reference not found"));
         when(service.findClass("bad")).thenThrow(new ExternalIntegrationException("D&D reference service is unavailable"));
         when(service.findEquipment(null, "invalid!")).thenThrow(new InvalidDndCatalogRequestException("Invalid reference index"));

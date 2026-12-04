@@ -7,9 +7,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifsul.d20codex.dto.AddInventoryItemRequest;
+import br.edu.ifsul.d20codex.dto.EquipmentArmorClassResponse;
 import br.edu.ifsul.d20codex.dto.EquipmentDetail;
 import br.edu.ifsul.d20codex.dto.EquipmentResponse;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
+import br.edu.ifsul.d20codex.exception.ExternalIntegrationException;
 import br.edu.ifsul.d20codex.exception.InventoryConflictException;
 import br.edu.ifsul.d20codex.exception.ResourceNotFoundException;
 import br.edu.ifsul.d20codex.model.Character;
@@ -42,6 +44,43 @@ public class InventoryService {
             responses.add(toResponse(item));
         }
         return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public EquipmentArmorClassResponse findEquipmentArmorClass(Long characterId) {
+        int dexterityModifier = Math.floorDiv(findCharacter(characterId).getDexterity() - 10, 2);
+        int base = 10;
+        String armorName = null;
+        int shieldBonus = 0;
+        String shieldName = null;
+        for (InventoryItem item : inventoryItemRepository.findByCharacterId(characterId)) {
+            Equipment equipment = item.getEquipment();
+            if (!item.isEquipped() || !"Armor".equalsIgnoreCase(equipment.getCategory())) {
+                continue;
+            }
+            EquipmentDetail detail = dndCatalogService.findEquipmentByIndex(equipment.getExternalId());
+            EquipmentDetail.ArmorClass armorClass = detail.armorClass();
+            if (armorClass == null) {
+                throw new ExternalIntegrationException("Armor class data is missing for " + equipment.getName());
+            }
+            if ("Shield".equalsIgnoreCase(detail.armorCategory())) {
+                shieldBonus = armorClass.base();
+                shieldName = equipment.getName();
+            } else {
+                base = armorClass.base();
+                armorName = equipment.getName();
+                dexterityModifier = applyArmorDexterityLimit(dexterityModifier, armorClass);
+            }
+        }
+        return new EquipmentArmorClassResponse(base + dexterityModifier + shieldBonus, base, armorName,
+                dexterityModifier, shieldBonus, shieldName);
+    }
+
+    private int applyArmorDexterityLimit(int modifier, EquipmentDetail.ArmorClass armorClass) {
+        if (!armorClass.dexterityBonus()) {
+            return 0;
+        }
+        return armorClass.maxBonus() == null ? modifier : Math.min(modifier, armorClass.maxBonus());
     }
 
     @Transactional

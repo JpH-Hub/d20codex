@@ -81,7 +81,18 @@ public class DndCatalogService {
             }
         }
         return new EquipmentDetail(equipment.index(), equipment.name(), category,
-                equipment.armorCategory(), twoHanded, equipment.weight(), equipment.desc());
+                equipment.armorCategory(), twoHanded, equipment.weight(), equipment.desc(),
+                toArmorClass(equipment.armorClass()), toDamage(equipment.damage()));
+    }
+
+    private EquipmentDetail.ArmorClass toArmorClass(DndApiClient.ArmorClassResource armorClass) {
+        return armorClass == null || armorClass.base() == null ? null
+                : new EquipmentDetail.ArmorClass(armorClass.base(), armorClass.dexterityBonus(), armorClass.maxBonus());
+    }
+
+    private EquipmentDetail.Damage toDamage(DndApiClient.DamageResource damage) {
+        return damage == null || damage.dice() == null ? null
+                : new EquipmentDetail.Damage(damage.dice(), damage.type() == null ? null : damage.type().name());
     }
 
     private void validateIndex(String index) {

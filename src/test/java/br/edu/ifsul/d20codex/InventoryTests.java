@@ -80,7 +80,7 @@ class InventoryTests {
         Character character = new Character("Aria", "Elf", "Wizard", 1, 10, 10, 10, 10, 10, 10);
         when(characters.findByIdForUpdate(1L)).thenReturn(Optional.of(character));
         when(catalog.findEquipmentByIndex("rope")).thenReturn(new EquipmentDetail(
-                "rope", "Rope", "Adventuring Gear", null, false, null, null));
+                "rope", "Rope", "Adventuring Gear", null, false, null, null, null, null));
         when(equipmentRepository.saveAndFlush(any())).thenAnswer(invocation -> {
             Equipment equipment = invocation.getArgument(0);
             ReflectionTestUtils.setField(equipment, "id", 5L);

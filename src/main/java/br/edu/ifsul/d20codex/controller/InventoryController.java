@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.ifsul.d20codex.dto.AddInventoryItemRequest;
+import br.edu.ifsul.d20codex.dto.EquipmentArmorClassResponse;
 import br.edu.ifsul.d20codex.dto.InventoryItemResponse;
 import br.edu.ifsul.d20codex.dto.UpdateEquippedRequest;
 import br.edu.ifsul.d20codex.service.InventoryService;
@@ -28,6 +29,11 @@ public class InventoryController {
     @GetMapping
     public List<InventoryItemResponse> findInventory(@PathVariable Long characterId) {
         return inventoryService.findInventory(characterId);
+    }
+
+    @GetMapping("/armor-class")
+    public EquipmentArmorClassResponse findEquipmentArmorClass(@PathVariable Long characterId) {
+        return inventoryService.findEquipmentArmorClass(characterId);
     }
 
     @PostMapping
