@@ -10,6 +10,7 @@
 | SPEC-05 | Mini app em Angular moderno para o PDI | CONCLUÍDA |
 | SPEC-06 | Regras de uso de equipamentos | CONCLUÍDA |
 | SPEC-07 | Interface de inventário, equipamento e exportação | EM IMPLEMENTAÇÃO |
+| SPEC-08 | Catálogo navegável e defesa por equipamento (SRD 2014) | CONCLUÍDA |
 
 Status possíveis: PENDENTE, EM REVISÃO, APROVADA, EM IMPLEMENTAÇÃO e CONCLUÍDA.
 

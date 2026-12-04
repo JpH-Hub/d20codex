@@ -1,6 +1,7 @@
 package br.edu.ifsul.d20codex.integration;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -69,9 +70,22 @@ public class DndApiClient {
     }
 
     public List<DndCatalogEntry> findEquipmentByCategory(String index) {
-        CategoryResource response = get("/equipment-categories/" + index, CategoryResource.class);
-        validateReferences(response.equipment(), "equipment-categories/" + index);
-        return response.equipment();
+        String path = "/equipment-categories/" + index;
+        CategoryResource response = get(path, CategoryResource.class);
+        if (response.equipment() == null) {
+            throw invalidResponse(path);
+        }
+        List<DndCatalogEntry> equipment = new ArrayList<>();
+        for (EquipmentReference reference : response.equipment()) {
+            if (reference == null || reference.index() == null || reference.name() == null
+                    || reference.url() == null) {
+                throw invalidResponse(path);
+            }
+            if (reference.url().equals("/api/2014/equipment/" + reference.index())) {
+                equipment.add(new DndCatalogEntry(reference.index(), reference.name()));
+            }
+        }
+        return equipment;
     }
 
     private void validateReferences(List<DndCatalogEntry> references, String path) {
@@ -110,7 +124,8 @@ public class DndApiClient {
     }
 
     public record CatalogResponse(List<DndCatalogEntry> results) {}
-    public record CategoryResource(List<DndCatalogEntry> equipment) {}
+    public record CategoryResource(List<EquipmentReference> equipment) {}
+    public record EquipmentReference(String index, String name, String url) {}
     public record RaceResource(String index, String name, String size, Integer speed,
             List<DndCatalogEntry> languages) {}
     public record ClassResource(String index, String name, @JsonProperty("hit_die") Integer hitDie,
@@ -119,5 +134,11 @@ public class DndApiClient {
             @JsonProperty("equipment_category") DndCatalogEntry equipmentCategory,
             @JsonProperty("armor_category") String armorCategory,
             List<DndCatalogEntry> properties,
-            BigDecimal weight, List<String> desc) {}
+            BigDecimal weight, List<String> desc, @JsonProperty("armor_class") ArmorClassResource armorClass,
+            DamageResource damage) {}
+
+    public record ArmorClassResource(Integer base, @JsonProperty("dex_bonus") boolean dexterityBonus,
+            @JsonProperty("max_bonus") Integer maxBonus) {}
+    public record DamageResource(@JsonProperty("damage_dice") String dice,
+            @JsonProperty("damage_type") DndCatalogEntry type) {}
 }
